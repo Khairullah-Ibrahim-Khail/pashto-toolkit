@@ -61,3 +61,7 @@ select = ["E", "F", "I", "UP", "B"]
 # The providers deliberately mirror Faker's own source style, which still uses
 # typing.List / typing.Tuple rather than PEP 585 builtin generics.
 ignore = ["UP006", "UP035"]
+
+[tool.ruff.lint.per-file-ignores]
+# generated from Afghan Post data by tools/build_postcodes.py
+"src/pashto_toolkit/fake/providers/address/postcodes.py" = ["E501"]

@@ -28,10 +28,20 @@ request is better.
 The data lives in one file per provider type and locale:
 
 ```
-src/pashto_toolkit/fake/providers/person/pa_AF/__init__.py     Pashto script
-src/pashto_toolkit/fake/providers/person/en_AF/__init__.py     transliteration
+src/pashto_toolkit/fake/providers/person/names.py              every name as a (Latin, Pashto) pair
+src/pashto_toolkit/fake/providers/person/pa_AF/__init__.py     Pashto titles and e-mail domains
 src/pashto_toolkit/fake/providers/address/afghanistan.py       provinces, capitals, districts, streets
+src/pashto_toolkit/fake/providers/address/postcodes.py         generated: run tools/build_postcodes.py
 ```
+
+**Add a name as a pair.** A name goes into `names.py` once, with its Latin
+and its Pashto spelling side by side, so both locales describe the same person
+and a username can be built from a Pashto name. A name that is both a man's
+and a woman's goes into both lists.
+
+**Keep records coherent.** A street that names a real place belongs only to
+that place (Kabul streets are in `KABUL_STREETS`). Postcodes are never typed
+by hand: they come from Afghan Post's list through the build script.
 
 ### The rules the data follows
 

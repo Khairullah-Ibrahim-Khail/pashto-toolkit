@@ -26,8 +26,18 @@ Code:
 - `local_latlng()` drew from a rectangle, about half of which lay outside Afghanistan. It now samples inside Afghanistan's outline (simplified from Natural Earth, public domain) and at least 7 km from its edge. The outline follows Natural Earth's de facto lines; in the east and south that is the Durand Line (فرضي کرښه, "the imaginary line"), which Afghanistan has never recognised.
 - ISBNs used groups 0 and 969 (Pakistan) and 979-0, which is reserved for printed music. They now use Afghanistan's group, 978-9936, split at the published registrant ranges. `sbn9()` had the wrong check character.
 - `month_name()` looked the solar month up by Gregorian month number, so January came out as Hamal. It now converts the date.
-- Postcodes were five digits; Afghan postcodes are four.
+- Postcodes were five random digits. They are now official six-digit Afghan Post codes (the system in force since 1 October 2024), taken from Afghan Post's published list by `tools/build_postcodes.py`.
 - Name generation could stack a two-word title (`بي بي`) in front of a name that already began with it.
+
+Coherence (each record is now one real person or place):
+
+- An address mixed parts from anywhere: a Farah district with Khushal Khan Road, which is in Kabul, and a postcode of another province. Now the district lies in the province, the postcode is an official code of that district or of the provincial capital, and named Kabul streets appear only in Kabul city. Streets that could not be found in Kabul (Khushal Khan Road, Sher Shah Suri Road, Pul-e Mahmud Khan Road, Karte Char Road, Ahmad Shah Baba Road) were removed; the rest were checked against OpenStreetMap. Addresses follow Afghan Post's layout: house number first.
+- `pa_AF` addresses are Pashto text, so they now use Pashto digits (۰-۹).
+- The `pa_AF` username came from a random Latin name, so زرشاله داور got `tasneem.sahil`. Every name is now stored once as a (Latin, Pashto) pair in `person/names.py`, and the username is built from the person's own name in both locales.
+- About 40 women's names (زرشاله, ژالۍ, سحر ګل, مینا…) were in the `pa_AF` men's list; duplicate spellings of one name (زرمنه/زرمینه, لخته/لښته, کشمله/کشماله) were removed; ختور, missing its first letter, is بختور.
+- `profile()` gave a person two different addresses (`residence` and `address`) and could give a dentist a birth date from last year. The residence is now the address, and a person with a job is 18 to 65.
+- Gizab is in Daykundi, as both Afghan Post and the district's own record give it, not Uruzgan.
+- The default serialisation row paired a province with any landline, so Takhar came with Herat's 040; it now uses a mobile number.
 
 Data:
 

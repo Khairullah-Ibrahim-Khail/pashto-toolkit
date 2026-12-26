@@ -1,6 +1,7 @@
 import re
 
 from .. import Provider as PersonProvider
+from ..names import FAMILY_NAMES, FEMALE_FIRST_NAMES, MALE_FIRST_NAMES, column
 
 """
 Afghanistan locale in English transliteration (en_AF)
@@ -28,153 +29,11 @@ class Provider(PersonProvider):
         "malik", "sardar", "wazir", "amir",
     ]
 
-    pashto_male_first_names = [
-        "Ahmad", "Mohammad", "Abdullah", "Noorullah", "Khalid", "Rahim",
-        "Farid", "Nasir", "Jamal", "Tariq", "Wali", "Yusuf",
-        "Zahir", "Bashir", "Faisal", "Gul", "Hamid", "Ismail",
-        "Javed", "Karim", "Latif", "Massoud", "Noor", "Omar",
-        "Qadir", "Rashid", "Safi", "Talib", "Wahid", "Baryalai",
-        "Spin", "Tor", "Zmarak", "Wazir", "Miran", "Sangar",
-        "Amanullah", "Aziz", "Dawood", "Ehsan", "Fahim", "Ghulam",
-        "Habib", "Ibrahim", "Jalal", "Kabeer", "Lutfullah", "Mansoor",
-        "Naim", "Obaid", "Pacha", "Qais", "Rahmat", "Sattar",
-        "Tawab", "Wais", "Yaqub", "Ataullah", "Bismillah", "Chaman",
-        "Dastagir", "Ezat", "Ghaus", "Hafiz", "Inayat", "Jahan",
-        "Khalil", "Lal", "Matin", "Nazar", "Qurban", "Sami",
-        "Tahir", "Ubaid", "Vakil", "Yar", "Zaman", "Amin",
-        "Baz", "Chinar", "Ehsanullah", "Fazal", "Gulzar", "Ilyas",
-        "Juma", "Lala", "Nek", "Rahman", "Sadiq", "Vafadar",
-        "Younis", "Zubair", "Aashiq", "Badar", "Chiragh", "Darya",
-        "Eid", "Faiz", "Gohar", "Hakim", "Iqbal", "Jamil",
-        "Liaqat", "Momin", "Nawab", "Obaidullah", "Qasim", "Rafiq",
-        "Taj", "Usman", "Watan", "Zardad", "Asad", "Dost",
-        "Ebad", "Fateh", "Ghausuddin", "Hidayat", "Ishaq", "Jawad",
-        "Kamal", "Qudrat", "Rahimullah", "Sabir", "Tawfiq", "Wahab",
-        "Yahya", "Zalmai", "Aimal", "Babar", "Emal", "Gulbuddin",
-        "Irfan", "Rahmatullah", "Sahil", "Ubaidullah", "Vasef", "Waliullah",
-        "Zaki", "Arif", "Bilal", "Chamanullah", "Fazlullah", "Khalilullah",
-        "Latifullah", "Nazir", "Samiullah", "Tajuddin", "Waris", "Yasin",
-        "Zabih", "Aslam", "Hafizullah", "Inayatullah", "Aminullah", "Abasin",
-        "Ali", "Alam", "Alamzeb", "Amail", "Amu", "Andam",
-        "Angar", "Armaghan", "Arman", "Arsalan", "Aryan", "Atal",
-        "Atsak", "Aurang", "Awalmir", "Azlan", "Azmaray", "Babrak",
-        "Bacha", "Badam", "Bakht", "Bakht Rawan", "Bakht Awar", "Balach",
-        "Balay", "Barlas", "Baryal", "Baseer", "Batoor", "Bazgar",
-        "Bazir", "Beltoon", "Beroj", "Chargul", "Dagar", "Darman",
-        "Darwesh", "Daryab", "Daulat", "Dawar", "Diar", "Droon",
-        "Elam", "Gahez", "Gedi", "Ghairat", "Ghakhtalay", "Ghamay",
-        "Ghatool", "Ghazan", "Ghazin", "Ghorzang", "Ghurghusht", "Gorbat",
-        "Gul Baz", "Gul Jan", "Gul Mast", "Gul Rang", "Gul Yar", "Gul Zaman",
-        "Gulab", "Hask", "Helmand", "Hewand", "Hukam", "Janan",
-        "Janat Gul", "Jandol", "Kakay", "Karmal", "Karwan", "Khaista",
-        "Khak", "Khalo", "Khandawar", "Khog", "Khushal", "Khushdil",
-        "Khwazun", "Khyber", "Kochai", "Kushan", "Lajbar", "Lashkar",
-        "Lawang", "Lawangin", "Lmar", "Liwal", "Mairanay", "Maiwand",
-        "Malang", "Malook", "Malyar", "Manan", "Mangal", "Marghoz",
-        "Marjan", "Marwand", "Mashal", "Mehtar", "Minatbar", "Mirwais",
-        "Mirzal", "Mohambar", "Nang", "Nangial", "Noomyalay", "Nufail",
-        "Olas", "Olasyar", "Pamir", "Pasoon", "Patang", "Patman",
-        "Patwal", "Patyal", "Paywastun", "Pelabo", "Perzo", "Pordal",
-        "Psarlay", "Qajeer Gul", "Qalandar", "Rahamdil", "Rangeen", "Reday",
-        "Reshteen", "Roshan", "Sabawoon", "Sadin", "Sahim", "Saifur",
-        "Salar", "Samandar", "Samoon", "Samsor", "Sangin", "Sangrez",
-        "Sarban", "Sarbaz", "Sartor", "Sayel", "Selab", "Selani",
-        "Shahsawar", "Shahzar", "Shamal", "Shamshad", "Sher", "Sherdil",
-        "Shin Gul", "Shindi Gul", "Shino", "Shpol", "Shpoon", "Shuja",
-        "Sibghatullah", "Sifat", "Sikandar", "Sparlay", "Spetselay", "Spin Gul",
-        "Spinzar", "Storay", "Sur Gul", "Suweil", "Syal", "Taban",
-        "Tanim", "Taroon", "Tawas", "Teri", "Tofan", "Tolwak",
-        "Tor Gul", "Toryal", "Turan", "Turialai", "Wadaan", "Wakdar",
-        "Wakman", "Yama", "Yaqut", "Yoon", "Zafran", "Zalaan",
-        "Zaland", "Zapran", "Zar Gul", "Zarwali", "Zarak", "Zaram",
-        "Zarang", "Zarbat", "Zardab", "Zargar", "Zarghun", "Zarhawar",
-        "Zarhgay", "Zarin", "Zarkanay", "Zarlesh", "Zarmast", "Zarnosh",
-        "Zaryab", "Zawar", "Zgard", "Ziar", "Ziarmal", "Zigar",
-        "Zmaray", "Zorak", "Zorawar", "Zwak", "Zwandun", "Ugay",
-    ]
+    pashto_male_first_names = column(MALE_FIRST_NAMES, "en_AF")
 
-    pashto_female_first_names = [
-        "Mariam", "Fatima", "Zahra", "Laila", "Nadia", "Sabrina",
-        "Soraya", "Shukria", "Hadia", "Jamila", "Kamila", "Nargis",
-        "Razia", "Safia", "Tamanna", "Wajiha", "Zarmina", "Gulalai",
-        "Torpekai", "Wazhma", "Shamsia", "Naghma", "Mishal", "Sanga",
-        "Zarghuna", "Aisha", "Chaman", "Emaan", "Gul", "Iram",
-        "Khadija", "Lalzari", "Nabila", "Ozra", "Qamar", "Rahila",
-        "Sahar", "Tabasum", "Uzma", "Wahida", "Zainab", "Bakht",
-        "Fauzia", "Hawa", "Iffat", "Kalsoom", "Masooma", "Najiba",
-        "Palwasha", "Kubra", "Rahima", "Sakina", "Tahira", "Urooj",
-        "Wajma", "Yasira", "Zarqa", "Aqila", "Bushra", "Chinar",
-        "Eshal", "Faryal", "Jawhara", "Lamar", "Munira", "Qudsia",
-        "Sadaf", "Taslima", "Umaira", "Vasila", "Wazira", "Yumna",
-        "Anisa", "Darya", "Elham", "Hira", "Iqra", "Joya",
-        "Lailuma", "Nazia", "Saima", "Zulekha", "Arooj", "Jannat",
-        "Kashmala", "Laili", "Omaima", "Qamaria", "Sughra", "Tara",
-        "Ulfat", "Zara", "Aalia", "Fahima", "Hina", "Javeria",
-        "Khalida", "Mahira", "Naseem", "Omaidah", "Saba", "Tasneem",
-        "Uroosa", "Vasima", "Zareen", "Amina", "Afia", "Badrai",
-        "Diwa", "Gabina", "Hala", "Orbakhta", "Ranrha", "Tabana",
-        "Ugay", "Wadaana", "Gharsanay", "Ghunchagul", "Khagalay", "Khialay",
-        "Powneda", "Sahar Gul", "Ambrin", "Angeza", "Aryana", "Bakht Awara",
-        "Balbala", "Barsala", "Bazira", "Benazira", "Bibi Rokhana", "Brekhna",
-        "Durkhanai", "Galai", "Ghatola", "Ghorashka", "Ghotai", "Ghuncha",
-        "Gorgora", "Grana", "Gul Ghotai", "Gul Lakhta", "Gul Makai", "Gul Mina",
-        "Gul Panrha", "Gul Sangha", "Gul Warin", "Helai", "Hila", "Husay",
-        "Khaperai", "Khatol", "Khkulay", "Khush Bakhta", "Khwaga", "Kontara",
-        "Lakhta", "Lalma", "Lamba", "Lawanga", "Lema", "Malalai",
-        "Malghalara", "Mina", "Munawara", "Murchakai", "Muska", "Narenja",
-        "Natkai", "Nazdana", "Nazo", "Niazmina", "Orbala", "Orzala",
-        "Panra", "Parghunda", "Parkha", "Pashmina", "Patasa", "Peghra",
-        "Perkha", "Pokha", "Rekhmina", "Reshtina", "Salgay", "Sandara",
-        "Sangina", "Selai", "Senzela", "Shahay", "Shahlalai", "Shamla",
-        "Shandana", "Shaperai", "Shastai", "Shazmina", "Shinkai", "Shinogai",
-        "Shughla", "Spezala", "Spozmai", "Talwasa", "Tanima", "Tor Pikai",
-        "Wagma", "Wajia", "Warda", "Wawrina", "Wranga", "Wreshmin",
-        "Zaituna", "Zakia", "Zala", "Zalanda", "Zaloba", "Zamba",
-        "Zar Bibi", "Zar Masta", "Zar Mina", "Zar Wareen", "Zarbaha", "Zareena",
-        "Zareesh", "Zarka", "Zar Lakhta", "Zar Sanga", "Zarshala", "Zartaj",
-        "Zhala", "Zhalai", "Zohal", "Shanzai", "Spalmay", "Sparghai",
-        "Bala Nashta", "Anar",
-    ]
+    pashto_female_first_names = column(FEMALE_FIRST_NAMES, "en_AF")
 
-    last_names = [
-        "Khan", "Ahmadzai", "Mohammadi", "Karimi", "Rahmani", "Sadiqi",
-        "Yousafzai", "Popal", "Ghilzai", "Durrani", "Barakzai", "Noori",
-        "Alkozai", "Stanikzai", "Zazai", "Wardak", "Kharoti", "Hotak",
-        "Taraki", "Ahmadi", "Alami", "Ebrahimi", "Faruqi", "Ghani",
-        "Hakimi", "Ibrahimi", "Arsalai", "Atmar", "Azizi", "Charkhi",
-        "Dost", "Faqiri", "Gul", "Ismail", "Jabarkhel", "Kakar",
-        "Lodin", "Mangal", "Niazi", "Omar", "Paktin", "Qaderi",
-        "Rasuli", "Safi", "Tani", "Umar", "Wafa", "Zadran",
-        "Achakzai", "Babrakzai", "Chamkani", "Dawlatzai", "Esmat", "Fahim",
-        "Ghafor", "Habibi", "Ishaqzai", "Jalalzai", "Kandahari", "Lakanwal",
-        "Mahmood", "Nazar", "Obaidullah", "Parwani", "Sangin", "Tarakai",
-        "Usmani", "Waziri", "Yaqubi", "Zabuli", "Afridi", "Bangash",
-        "Daudzai", "Eid", "Ghalib", "Hassanzai", "Ibrahimkhel", "Khattak",
-        "Lashkari", "Marwat", "Orakzai", "Qandahari", "Rahim", "Shinwari",
-        "Turi", "Uthmanzai", "Wazir", "Yousuf", "Zakhil", "Amin",
-        "Babar", "Chaman", "Dawood", "Farooq", "Ghaznavi", "Habibullah",
-        "Ilyas", "Jamal", "Khalil", "Latif", "Miran", "Nek",
-        "Obaid", "Pacha", "Qais", "Rahimullah", "Taj", "Ubaid",
-        "Vakil", "Wali", "Yar", "Zaman", "Aminullah", "Baz",
-        "Chinar", "Ehsanullah", "Fazal", "Gulzar", "Juma", "Lala",
-        "Qader", "Rahman", "Sadiq", "Talib", "Vafadar", "Younis",
-        "Zubair", "Aashiq", "Badar", "Chiragh", "Darya", "Faiz",
-        "Gohar", "Hakim", "Iqbal", "Jamil", "Liaqat", "Momin",
-        "Nawab", "Qasim", "Rafiq", "Usman", "Watan", "Zardad",
-        "Asad", "Ebad", "Fateh", "Ghausuddin", "Hidayat", "Ishaq",
-        "Jawad", "Kamal", "Nur", "Qudrat", "Sabir", "Tawfiq",
-        "Wahab", "Yahya", "Zalmai", "Aimal", "Emal", "Gulbuddin",
-        "Irfan", "Khalid", "Lal", "Rahmatullah", "Sahil", "Tahir",
-        "Ubaidullah", "Vasef", "Waliullah", "Zaki", "Arif", "Bilal",
-        "Chamanullah", "Daud", "Ehsan", "Fazlullah", "Ibrahim", "Khalilullah",
-        "Latifullah", "Nazir", "Qurban", "Samiullah", "Tajuddin", "Waris",
-        "Yasin", "Zabih", "Aslam", "Bismillah", "Ghaus", "Hafizullah",
-        "Inayatullah", "Jahan", "Matin", "Sami", "Herati", "Kabuli",
-        "Nangarhari", "Wardaki", "Farahi", "Nasiri", "Rahimi", "Wahidi",
-        "Zamani", "Barani", "Jalali", "Rashidi", "Abbasi", "Hamidi",
-        "Mojaddedi", "Nabawi", "Yasini", "Nazari", "Zarif", "Amini",
-        "Javid", "Rashid", "Wafai", "Wafadar",
-    ]
+    last_names = column(FAMILY_NAMES, "en_AF")
 
     # ================ Email section =====================
     domains = [
@@ -204,14 +63,36 @@ class Provider(PersonProvider):
         """
         return re.sub(r"[^a-z0-9]+", "", value.lower())
 
+    def _name_parts(self, name, gender=None):
+        """``(given, family)`` of a full name from this table, or ``None``.
+
+        An honorific may come first, and given and family names can be two
+        words each, so every start and split point is tried.
+        """
+        if not name:
+            return None
+        given = set(self.pashto_male_first_names) | set(self.pashto_female_first_names)
+        family = set(self.last_names)
+        words = str(name).split()
+        for start in range(len(words)):
+            for cut in range(start + 1, len(words)):
+                first, last = " ".join(words[start:cut]), " ".join(words[cut:])
+                if first in given and last in family:
+                    return first, last
+        return None
+
     def username(self, gender=None, name=None):
         """Afghan-style username.
 
         ``name`` ties the username to a person already generated, so a record
         can be internally consistent: "Tahir Dawlatzai" gives
-        ``tahir.dawlatzai42``. ``en_AF`` names are Latin, so this always works.
+        ``tahir.dawlatzai42``, and "Zar Wareen Ahmadshah" gives
+        ``zarwareen.ahmadshah42``. A name not from this table falls back to
+        its first two words.
         """
-        from_name = self._slug_name(name)
+        parts = self._name_parts(name, gender)
+        from_name = (f"{self._slug(parts[0])}.{self._slug(parts[1])}" if parts
+                     else self._slug_name(name))
         if from_name:
             return f"{from_name}{self.generator.random.randint(1, 999)}"
 

@@ -55,27 +55,28 @@ check digit that validates.
 | Script | Pashto, Arabic script | Latin transliteration |
 | For | Afghan-facing systems, Pashto UI, right-to-left rendering | systems that cannot store Pashto script, logs, URLs, legacy databases |
 
-Places come from one table: the same provinces, capitals, districts and
-streets back both locales, and so do the banks and the calendar. Personal
-names are separate pools, one in Pashto script and one in Latin script, so a
-`pa_AF` name is not a transliteration of an `en_AF` one. Side by side:
+Both locales read the same tables. Places, banks and the calendar are shared,
+and every personal name is stored once as a pair, Pashto and Latin, so a
+`pa_AF` name and its `en_AF` spelling are the same person: seeded alike, the
+two locales produce the same people at the same addresses, in two scripts.
+Side by side:
 
 | | `pa_AF` | `en_AF` |
 |---|---|---|
-| `name()` | ریشتین اشرف | Sahim Wardaki |
+| `name()` | روښان وردګي | Roshan Wardaki |
 | `province()` | پروان | Parwan |
-| `city()` | چاریکار | Charikar |
-| `district()` | شینواري | Shinwari |
-| `street_name()` | کمپنۍ سړک | Company Road |
-| `address()` | احمد شاه بابا سړک 88، سرخ پارسا ولسوالي، پروان ولایت، 2224 | Ahmad Shah Baba Road 88, Surkh-e Parsa District, Parwan Province, 2224 |
-| `bank_name()` | افغان یونایټډ بانک | Afghan United Bank |
-| `job()` | زرګر | Firefighter |
-| `month_name()` | زمری | August |
+| `city(province)` | چاریکار | Charikar |
+| `district(province)` | شینواري | Shinwari |
+| `street_name()` | شهیدانو کوڅه | Martyrs Street |
+| `address()` | ۳۱ دویمه کوڅه، ۱۹۰۵۰۱ شبرغان، جوزجان ولایت | 31 Street 2, 190501 Sheberghan, Jowzjan Province |
+| `bank_name()` | نوی کابل بانک | New Kabul Bank |
+| `job()` | سینګارګر | Glazier |
+| `month_name()` | سلواغه | February |
 | `day_of_week()` | دونۍ | Monday |
-| `color_name()` | کاکائویي | Saddle Brown |
-| `currency_name()` | سعودي ریال | Saudi riyal |
-| `word()` | شېبه | notice |
-| `pricetag()` | 977,893 ؋ | AFN 977,893 |
+| `color_name()` | آبي بنفش | Blue Violet |
+| `currency_name()` | چینایي یوان | Chinese yuan |
+| `word()` | خواړه | matter |
+| `pricetag()` | 390,810 ؋ | AFN 390,810 |
 
 Values that are machine-readable in real life stay Latin in both locales,
 because that is what they are: email addresses, usernames, domains,
@@ -83,13 +84,13 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 
 | | both locales |
 |---|---|
-| `email()` | roshina.nawab512@gmail.com |
-| `afghan_id()` | 1339-075-793-837 |
-| `phone_number()` | +93 767 929 081 |
-| `iban()` | AF141746814538401916 |
-| `isbn13()` | 978-9936-506-12-1 |
-| `license_plate()` | BM 61 003 |
-| `postcode()` | 2307 |
+| `email()` | khalida.wardaki463@mail.com |
+| `afghan_id()` | 3879-217-421-803 |
+| `phone_number()` | 0796 792 908 |
+| `iban()` | AF811003390757938347 |
+| `isbn13()` | 978-9936-746-81-7 |
+| `license_plate()` | GR 38 401 |
+| `postcode()` | 315501 |
 
 ## Afghanistan-specific formatters
 
@@ -100,11 +101,18 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
   capital and its districts, following the district list in use since the
   2005 reorganisation. Pass a province and the rest follows it:
   `district("کابل")` returns a district of Kabul, not of somewhere else.
-- **`address()`** — street, district (or the city, for a provincial
-  centre), province and a four-digit postcode. `pa_AF` writes it in Pashto
-  with the Arabic-script comma.
-- **`postcode()`** — four digits: a province code from 10 to 43, then the
-  city or delivery zone (01-50) or the district (51-99).
+- **`address()`** — one real place, laid out as Afghan Post's addressing
+  guide asks: house number and street, then the postcode with the city or
+  district, then the province. The postcode is an official Afghan Post code
+  of that city or district, and the named streets of Kabul (Maiwand Wat,
+  Darulaman Road and others) appear only in Kabul city. `pa_AF` writes the
+  address in Pashto, with Pashto digits and the Arabic-script comma.
+- **`postcode()`** — an official six-digit postcode from Afghan Post's list
+  (in force since 1 October 2024): the province (10 to 43), the city
+  district (01-50) or rural district (51-99), then the delivery zone. Four
+  districts no source could link to an Afghan Post district (Khulm, Khogyani
+  of Ghazni, Kakar, Suri) are left out of addresses rather than given a guessed
+  code.
 - **`month_name()`, `day_of_week()`** — `pa_AF` gives Pashto names: the
   solar month a date falls in, وری through کب, converted from the Gregorian
   date, and the Pashto days پیلنۍ through جمعه. `en_AF` gives the English
@@ -185,22 +193,27 @@ and a row ends up with one person's name beside another's email.
 
 ```python
 fake.simple_profile()
-# {'username': 'zareena.zardad878',         # en_AF
-#  'name': 'Zareena Zardad',
+# {'username': 'lalzari.wardaki463',        # en_AF
+#  'name': 'Lalzari Wardaki',
 #  'sex': 'F',
-#  'address': 'Darulaman Road 428, Sheikh Ali District, Parwan Province, 2113',
-#  'mail': 'zareena.zardad878@pashtomail.af',
-#  'birthdate': datetime.date(1991, 2, 12)}
+#  'address': '8 District Road, 305701 Karukh District, Herat Province',
+#  'mail': 'lalzari.wardaki463@outlook.com',
+#  'birthdate': datetime.date(1958, 9, 16)}
+#
+# {'username': 'lalzari.wardaki463',        # pa_AF, same seed
+#  'name': 'لال زاري وردګي',
+#  'address': '۸ د ولسوالۍ سړک، ۳۰۵۷۰۱ کرخ ولسوالي، هرات ولایت', ...}
 
 fake.profile()                      # the full record
 fake.profile(sex="F")               # a woman
 fake.profile(fields=["name", "job", "mail"])
 ```
 
-The name, username and email agree. In `en_AF` the email is built from the
-name. In `pa_AF` the display name is in Pashto script and there is no
-transliteration table here, so the username is drawn from the Latin pools; it
-still matches the email, and the gender still matches the record.
+The record is one person. The username and email are built from the
+person's own name in both locales (`pa_AF` looks the Pashto name up in the
+shared name table), the name matches the sex, `residence` is the same place
+as `address`, and in `profile()`, where everyone has a job, the birth date
+gives a working age of 18 to 65.
 
 For a table, the serialisation formatters take the columns you want:
 
@@ -209,7 +222,7 @@ import json
 
 rows = json.loads(fake.json(
     data_columns=[("name", "name"), ("province", "province"),
-                  ("phone", "phone_number"), ("id", "afghan_id")],
+                  ("phone", "mobile_number"), ("id", "afghan_id")],
     num_rows=50,
 ))
 
@@ -280,9 +293,12 @@ pashto_toolkit/
         │   ├── __init__.py   the base provider
         │   ├── pa_AF/        Pashto data
         │   └── en_AF/        transliterated data
+        ├── person/names.py     every name as a (Latin, Pashto) pair
         ├── address/
-        │   └── afghanistan.py  provinces, capitals, districts and streets,
-        │                       each with its Latin and Pashto name
+        │   ├── afghanistan.py  provinces, capitals, districts and streets,
+        │   │                   each with its Latin and Pashto name
+        │   └── postcodes.py    official Afghan Post postcodes, generated
+        │                       by tools/build_postcodes.py
         └── …
 ```
 

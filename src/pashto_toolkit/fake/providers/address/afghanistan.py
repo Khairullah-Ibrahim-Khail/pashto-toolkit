@@ -49,7 +49,7 @@ PROVINCES: Tuple[Tuple[Name, Name, Tuple[Name, ...]], ...] = (
     )),
     (("Daykundi", "دایکندي"), ("Nili", "نیلي"), (
         ("Nili", "نیلي"), ("Ishtarlay", "اشترلی"), ("Khedir", "خدیر"), ("Kiti", "کیتي"),
-        ("Kijran", "کجران"), ("Miramor", "میرامور"), ("Sang-e Takht", "سنګ تخت"),
+        ("Kijran", "کجران"), ("Gizab", "ګیزاب"), ("Miramor", "میرامور"), ("Sang-e Takht", "سنګ تخت"),
         ("Shahristan", "شهرستان"),
     )),
     (("Farah", "فراه"), ("Farah", "فراه"), (
@@ -204,7 +204,7 @@ PROVINCES: Tuple[Tuple[Name, Name, Tuple[Name, ...]], ...] = (
         ("Rustaq", "رستاق"), ("Warsaj", "ورسج"), ("Yangi Qala", "ینګي قلعه"),
     )),
     (("Uruzgan", "اروزګان"), ("Tarinkot", "ترینکوټ"), (
-        ("Tarinkot", "ترینکوټ"), ("Chora", "چوره"), ("Dehrawud", "دهراوود"), ("Gizab", "ګیزاب"),
+        ("Tarinkot", "ترینکوټ"), ("Chora", "چوره"), ("Dehrawud", "دهراوود"),
         ("Khas Uruzgan", "خاص اروزګان"), ("Shahid-e Hassas", "شهید حساس"),
     )),
     (("Zabul", "زابل"), ("Qalat", "قلات"), (
@@ -215,29 +215,38 @@ PROVINCES: Tuple[Tuple[Name, Name, Tuple[Name, ...]], ...] = (
     )),
 )
 
-#: Street names, as (en_AF, pa_AF) pairs. Several are real Kabul streets.
+#: Streets for any town or village: plain descriptive names that do not
+#: claim a particular real street.
 STREETS: Tuple[Name, ...] = (
     ("Main Road", "اصلي سړک"), ("Bazaar Road", "بازار سړک"),
-    ("University Road", "پوهنتون سړک"), ("School Road", "ښوونځي سړک"),
-    ("Hospital Road", "روغتون سړک"), ("Maidan Road", "میدان سړک"),
-    ("Mosque Road", "جومات سړک"), ("District Road", "د ولسوالۍ سړک"),
+    ("School Road", "ښوونځي سړک"), ("Mosque Road", "جومات سړک"),
+    ("District Road", "د ولسوالۍ سړک"), ("Bazaar Lane", "بازار کوڅه"),
     ("Street 1", "لومړۍ کوڅه"), ("Street 2", "دویمه کوڅه"), ("Street 3", "درېیمه کوڅه"),
-    ("Bazaar Lane", "بازار کوڅه"), ("Flower Sellers Lane", "ګل پلورونکو کوڅه"),
-    ("Martyrs Street", "شهیدانو کوڅه"), ("Company Road", "کمپنۍ سړک"),
+    ("Martyrs Street", "شهیدانو کوڅه"),
+)
+
+#: Extra streets for a provincial capital, which has these institutions.
+CITY_STREETS: Tuple[Name, ...] = (
+    ("University Road", "پوهنتون سړک"), ("Hospital Road", "روغتون سړک"),
+    ("Maidan Road", "میدان سړک"), ("Flower Sellers Lane", "ګل پلورونکو کوڅه"),
+)
+
+#: Real streets of Kabul city, each found under this name in OpenStreetMap
+#: (December 2026). They are used only for addresses in Kabul city.
+KABUL_STREETS: Tuple[Name, ...] = (
     ("Maiwand Wat", "میوند واټ"), ("Darulaman Road", "دارالامان سړک"),
-    ("Ahmad Shah Baba Road", "احمد شاه بابا سړک"), ("Khushal Khan Road", "خوشال خان سړک"),
-    ("Nadir Khan Road", "نادر خان سړک"), ("Pul-e Mahmud Khan Road", "پل محمود خان سړک"),
-    ("Jalalabad Road", "جلال آباد سړک"), ("Sher Shah Suri Road", "شېرشاه سوري سړک"),
-    ("Wazir Akbar Khan Street", "وزیر اکبر خان کوڅه"), ("Macrorayan Street", "مکروریان کوڅه"),
-    ("Karte Char Road", "کارته چار سړک"),
+    ("Jalalabad Road", "جلال آباد سړک"), ("Wazir Akbar Khan Road", "وزیر اکبر خان سړک"),
+    ("Microrayan Road", "مکروریان سړک"), ("Company Road", "کمپنۍ سړک"),
+    ("Nadir Shah Road", "نادرشاه سړک"), ("Kart-e Naw Road", "د کارته نو سړک"),
+    ("Airport Road", "د هوایي ډګر سړک"),
 )
 
 _INDEX = {"en_AF": 0, "pa_AF": 1}
 
 
-def streets(locale: str) -> List[str]:
-    """The street names in ``locale``'s script."""
-    return [street[_INDEX[locale]] for street in STREETS]
+def streets(locale: str, table: Tuple[Name, ...] = STREETS) -> List[str]:
+    """The street names of ``table`` in ``locale``'s script."""
+    return [street[_INDEX[locale]] for street in table]
 
 
 def tables(locale: str) -> Tuple[List[str], Dict[str, str], Dict[str, List[str]]]:
@@ -247,3 +256,22 @@ def tables(locale: str) -> Tuple[List[str], Dict[str, str], Dict[str, List[str]]
     capitals = {province[i]: capital[i] for province, capital, _ in PROVINCES}
     districts = {province[i]: [d[i] for d in ds] for province, _, ds in PROVINCES}
     return provinces, capitals, districts
+
+
+def postcode_tables(locale: str) -> Tuple[Dict[str, Tuple[str, ...]], Dict[Tuple[str, str], Tuple[str, ...]]]:
+    """Official postcodes, keyed by names in ``locale``'s script.
+
+    Returns ``(city, district)``: the postcodes of each province's capital,
+    by province, and those of each rural district, by (province, district).
+    A district with no confirmed official postcode is absent.
+    """
+    from .postcodes import CITY, DISTRICT
+
+    i = _INDEX[locale]
+    city = {province[i]: CITY[province[0]] for province, _, _ in PROVINCES}
+    district = {
+        (province[i], d[i]): DISTRICT[(province[0], d[0])]
+        for province, _, ds in PROVINCES for d in ds[1:]
+        if (province[0], d[0]) in DISTRICT
+    }
+    return city, district

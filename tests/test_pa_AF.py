@@ -11,6 +11,8 @@ import pytest
 
 from conftest import assert_latin, assert_pashto
 
+TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+
 REPEAT = 30
 
 
@@ -53,9 +55,9 @@ def test_formatter_returns_pashto(pa, formatter):
 def test_address_is_pashto_with_a_postcode(pa):
     for _ in range(REPEAT):
         value = pa.address()
-        assert re.search(r"\d{4}$", value), f"no postcode in {value!r}"
-        # The street/district/city parts are Pashto; digits are ASCII.
-        assert not re.search(r"[A-Za-z]", value), f"Latin letters in {value!r}"
+        assert re.search(r"[۰-۹]{6} ", value), f"no postcode in {value!r}"
+        # An address is Pashto text: Pashto letters and Pashto digits only.
+        assert not re.search(r"[A-Za-z0-9]", value), f"Latin letters or digits in {value!r}"
 
 
 def test_city_follows_the_province_when_one_is_given(pa):
@@ -63,12 +65,12 @@ def test_city_follows_the_province_when_one_is_given(pa):
     assert pa.city(province) == pa.city(province), "city() is not a function of its province"
 
 
-def test_postcode_is_an_afghan_four_digit_code(pa):
-    """Four digits: a province code from 10 to 43, then 01-99."""
+def test_postcode_is_an_official_six_digit_code(pa):
+    """Afghan Post's six digits: province 10-43, district, delivery zone."""
     for _ in range(REPEAT):
-        code = pa.postcode()
-        assert re.fullmatch(r"\d{4}", code), code
-        assert 10 <= int(code[:2]) <= 43 and code[2:] != "00", code
+        code = pa.postcode().translate(TO_WESTERN)
+        assert re.fullmatch(r"\d{6}", code), code
+        assert 10 <= int(code[:2]) <= 43 and code[2:4] != "00" and code[4:] != "00", code
 
 
 def test_phone_numbers_are_afghan(pa):

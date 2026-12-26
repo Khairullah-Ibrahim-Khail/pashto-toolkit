@@ -7,7 +7,12 @@ from ...types import SexLiteral
 
 
 class Provider(BaseProvider):
-    """One consistent record per call: the name matches the gender asked for."""
+    """One consistent record per call.
+
+    The name matches the sex, the username and mail are built from the
+    name, the residence is the address, and a person with a job is of
+    working age.
+    """
 
     #: Keys a full profile carries, in order.
     PROFILE_FIELDS: Sequence[str] = (
@@ -17,6 +22,11 @@ class Provider(BaseProvider):
     SIMPLE_FIELDS: Sequence[str] = ("username", "name", "sex", "address", "mail", "birthdate")
 
     blood_groups: Sequence[str] = ("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
+
+    #: Ages of a person with an e-mail address of their own, and of a person
+    #: with a job: an adult of working age.
+    adult_ages = (18, 80)
+    working_ages = (18, 65)
 
     def blood_group(self) -> str:
         return self.random_element(self.blood_groups)
@@ -52,26 +62,29 @@ class Provider(BaseProvider):
             "sex": chosen,
             "address": self.generator.format("address"),
             "mail": identity["mail"],
-            "birthdate": self.generator.format("date_of_birth"),
+            "birthdate": self.generator.format("date_of_birth", *self.adult_ages),
         }
 
     def profile(self, fields: Sequence[str] | None = None, sex: SexLiteral | None = None) -> Dict[str, Any]:
         """A full record. ``fields`` selects a subset, in the order given."""
         chosen = self._sex(sex)
         identity = self._identity(chosen)
+        # one person lives in one place: the residence is the address
+        address = self.generator.format("address")
         record: Dict[str, Any] = {
             "job": self.generator.format("job"),
             "company": self.generator.format("company"),
             "ssn": self.generator.format("afghan_id"),
-            "residence": self.generator.format("address"),
+            "residence": address,
             "blood_group": self.blood_group(),
             "website": [self.generator.format("url") for _ in range(self.random_int(1, 3))],
             "username": identity["username"],
             "name": identity["name"],
             "sex": chosen,
-            "address": self.generator.format("address"),
+            "address": address,
             "mail": identity["mail"],
-            "birthdate": self.generator.format("date_of_birth"),
+            # everyone in a full profile has a job, so is of working age
+            "birthdate": self.generator.format("date_of_birth", *self.working_ages),
         }
         if fields is None:
             return record

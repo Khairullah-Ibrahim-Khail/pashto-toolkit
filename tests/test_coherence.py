@@ -1,0 +1,164 @@
+"""Every generated record describes one real, consistent person or place.
+
+Fake data must not be random parts glued together: a Farah address may not
+carry a Kabul street, a postcode must belong to its district, a username
+must come from the person's own name, and a person with a job is an adult.
+"""
+
+import re
+from datetime import date
+
+import pytest
+
+from pashto_toolkit import PashtoFaker
+from pashto_toolkit.fake.providers import provider_class
+from pashto_toolkit.fake.providers.address.afghanistan import (
+    KABUL_STREETS,
+    PROVINCES,
+    postcode_tables,
+)
+from pashto_toolkit.fake.providers.address.postcodes import CITY, DISTRICT
+from pashto_toolkit.fake.providers.person.names import (
+    FAMILY_NAMES,
+    FEMALE_FIRST_NAMES,
+    MALE_FIRST_NAMES,
+)
+
+N = 3000
+TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+LOCALES = ("pa_AF", "en_AF")
+
+
+def _index(locale):
+    return 0 if locale == "en_AF" else 1
+
+
+def _parse(address, locale):
+    """``(house, street, postcode, locality, province)`` of one address."""
+    provider = provider_class("address", locale)
+    street_part, place_part, province_part = address.split(provider.separator)
+    house, street = street_part.split(" ", 1)
+    postcode, locality = place_part.split(" ", 1)
+    province = province_part[: -len(provider.province_word) - 1]
+    return house, street, postcode.translate(TO_WESTERN), locality, province
+
+
+# --- the postcode table itself -------------------------------------------
+def test_every_province_has_official_city_postcodes():
+    assert len(CITY) == 34
+    for province, codes in CITY.items():
+        assert codes, province
+        assert len({code[:2] for code in codes}) == 1, f"{province} has two province prefixes"
+        assert all(re.fullmatch(r"\d{6}", c) and 1 <= int(c[2:4]) <= 50 for c in codes), province
+
+
+def test_district_postcodes_carry_their_provinces_prefix_and_are_not_shared():
+    owner = {}
+    for (province, district), codes in DISTRICT.items():
+        for code in codes:
+            assert code[:2] == CITY[province][0][:2], (province, district, code)
+            assert 51 <= int(code[2:4]) <= 99, (province, district, code)
+            assert owner.setdefault(code, (province, district)) == (province, district), code
+
+
+def test_districts_without_a_confirmed_postcode_are_few_and_known():
+    """Only districts no source could link to an Afghan Post district."""
+    missing = {(p[0], d[0]) for p, _, ds in PROVINCES for d in ds[1:]} - set(DISTRICT)
+    assert missing == {("Balkh", "Khulm"), ("Ghazni", "Khogyani"), ("Zabul", "Kakar"), ("Zabul", "Suri")}
+
+
+# --- addresses --------------------------------------------------------------
+@pytest.mark.parametrize("locale", LOCALES)
+def test_every_address_is_one_real_place(locale):
+    fake = PashtoFaker(locale, seed=1)
+    provider = provider_class("address", locale)
+    city_codes, district_codes = postcode_tables(locale)
+    capitals = provider.cities
+    kabul_only = {s[_index(locale)] for s in KABUL_STREETS}
+    for _ in range(N):
+        address = fake.address()
+        house, street, postcode, locality, province = _parse(address, locale)
+        assert province in capitals, address
+        if locality == capitals[province]:
+            assert postcode in city_codes[province], address
+        else:
+            assert locality.endswith(" " + provider.district_word), address
+            district = locality[: -len(provider.district_word) - 1]
+            assert district in provider.districts[province], address
+            assert postcode in district_codes[(province, district)], address
+        if street in kabul_only:
+            assert locality == provider.kabul, f"a Kabul street outside Kabul city: {address}"
+        assert house.translate(TO_WESTERN).isdigit(), address
+
+
+def test_both_locales_describe_the_same_places():
+    """Seeded alike, pa_AF and en_AF give the same place in two scripts."""
+    pa, en = PashtoFaker("pa_AF", seed=9), PashtoFaker("en_AF", seed=9)
+    for _ in range(300):
+        p = _parse(pa.address(), "pa_AF")
+        e = _parse(en.address(), "en_AF")
+        assert p[0].translate(TO_WESTERN) == e[0] and p[2] == e[2], (p, e)
+
+
+def test_pashto_addresses_use_pashto_digits():
+    fake = PashtoFaker("pa_AF", seed=2)
+    for _ in range(500):
+        assert not re.search(r"[0-9]", fake.address())
+        assert re.fullmatch(r"[۰-۹]{6}", fake.postcode())
+
+
+# --- people -----------------------------------------------------------------
+def _slug(latin):
+    return ".".join(re.sub(r"[^a-z0-9]+", "", part.lower()) for part in latin)
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+def test_username_is_built_from_the_persons_own_name(locale):
+    i = _index(locale)
+    male = {pair[i]: pair[0] for pair in MALE_FIRST_NAMES}
+    female = {pair[i]: pair[0] for pair in FEMALE_FIRST_NAMES}
+    family = {pair[i]: pair[0] for pair in FAMILY_NAMES}
+    fake = PashtoFaker(locale, seed=4)
+    for _ in range(N):
+        record = fake.simple_profile()
+        given = male if record["sex"] == "M" else female
+        words = record["name"].split()
+        expected = None
+        # an honorific may come first, so try every start word
+        for start in range(len(words)):
+            for cut in range(start + 1, len(words)):
+                first, last = " ".join(words[start:cut]), " ".join(words[cut:])
+                if first in given and last in family:
+                    expected = _slug((given[first], family[last]))
+                    break
+            if expected:
+                break
+        assert expected, f"name not from the table: {record['name']}"
+        assert re.fullmatch(re.escape(expected) + r"\d{1,3}", record["username"]), record
+        assert record["mail"].startswith(record["username"] + "@"), record
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+def test_a_profile_lives_at_one_address_and_works_at_working_age(locale):
+    fake = PashtoFaker(locale, seed=6)
+    today = date.today()
+    for _ in range(1000):
+        record = fake.profile()
+        assert record["residence"] == record["address"], record
+        age = (today - record["birthdate"]).days / 365.25
+        assert 18 <= age < 66, f"{record['job']!r} at age {age:.1f}"
+
+
+@pytest.mark.parametrize("pairs", [MALE_FIRST_NAMES, FEMALE_FIRST_NAMES, FAMILY_NAMES])
+def test_each_name_is_listed_once_in_each_script(pairs):
+    for column in (0, 1):
+        names = [pair[column] for pair in pairs]
+        repeated = {n for n in names if names.count(n) > 1}
+        assert not repeated, repeated
+
+
+def test_no_womens_name_is_in_the_mens_list_by_mistake():
+    """Regression: 40 women's names (زرشاله, ژالۍ, سحر ګل...) sat in the men's list."""
+    male = {p[1] for p in MALE_FIRST_NAMES}
+    for name in ("ځالنده", "زرمینه", "ژالۍ", "ګل غوټۍ", "مینا", "سحر ګل", "زرشاله", "بله نشته"):
+        assert name not in male, name

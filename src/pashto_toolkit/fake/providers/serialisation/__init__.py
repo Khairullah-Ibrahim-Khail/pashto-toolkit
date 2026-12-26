@@ -16,11 +16,13 @@ from ...core import BaseProvider
 #: entry can record.
 FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 
-#: Default record shape: (column name, formatter name).
+#: Default record shape: (column name, formatter name). The phone is a mobile
+#: number: a landline's area code names a city, which would have to agree
+#: with the province, and a mobile number belongs to no place.
 DEFAULT_COLUMNS: Tuple[Tuple[str, str], ...] = (
     ("name", "name"),
     ("province", "province"),
-    ("phone", "phone_number"),
+    ("phone", "mobile_number"),
     ("id", "afghan_id"),
 )
 
