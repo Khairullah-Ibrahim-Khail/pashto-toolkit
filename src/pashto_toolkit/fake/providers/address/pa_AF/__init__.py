@@ -20,6 +20,7 @@ class Provider(EnAfAddressProvider):
     city_streets = _CITY
     kabul_streets = _KABUL
     kabul = "کابل"
+    village_script = 1
 
     district_word = "ولسوالي"
     province_word = "ولایت"

@@ -15,9 +15,11 @@ class Provider(AddressProvider):
     an official Afghan Post code of that district, and a named Kabul street
     appears only in Kabul city.
 
-    The layout follows Afghan Post's addressing guide (UPU, 2025): the
-    house number before the street, then the postcode with the city or
-    district, then the province.
+    The layout follows Afghan Post's addressing guide (UPU, 2025). A city
+    address gives the house number and street, then the postcode with the
+    city, then the province. A rural address gives the village, then the
+    postcode with the district, then the province; the village is a real
+    one (GeoNames) that lies inside that postcode area.
     """
 
     provinces, cities, districts = tables("en_AF")
@@ -60,24 +62,49 @@ class Provider(AddressProvider):
         city district (01-50) or rural district (51-99), the last two the
         delivery zone. Codes come from Afghan Post's published list.
         """
-        place = self._place()
-        return place[3]
+        return self._place()[3]
+
+    #: Index of this locale's spelling in a (Latin, Pashto) village pair.
+    village_script = 0
+    _villages = None
+
+    @classmethod
+    def _village_table(cls):
+        """``postcode -> [(Latin, Pashto), ...]``, loaded on first use."""
+        if Provider._villages is None:
+            from ..villages import by_postcode
+
+            Provider._villages = by_postcode()
+        return Provider._villages
+
+    def village(self) -> str:
+        """A real village, in this locale's script."""
+        table = self._village_table()
+        return self.random_element(table[self.random_element(sorted(table))])[self.village_script]
 
     # --- one coherent place ---------------------------------------------
     def _place(self):
-        """``(province, locality, is_city, postcode)`` for one real place.
+        """``(province, locality, is_city, postcode, village)`` for one real place.
 
         The locality is the province's capital or one of its districts that
-        has an official postcode.
+        has an official postcode. A rural place also names a real village
+        inside that postcode area, when one is known.
         """
         province = self.province()
         districts = [d for d in self.districts[province][1:]
                      if (province, d) in self.district_postcodes]
         # roughly one address in three is in the provincial capital
         if not districts or self.generator.random.random() < 1 / 3:
-            return province, self.cities[province], True, self.random_element(self.city_postcodes[province])
+            return province, self.cities[province], True, self.random_element(self.city_postcodes[province]), None
         district = self.random_element(districts)
-        return province, district, False, self.random_element(self.district_postcodes[(province, district)])
+        codes = self.district_postcodes[(province, district)]
+        table = self._village_table()
+        with_villages = [code for code in codes if code in table]
+        if with_villages:
+            code = self.random_element(with_villages)
+            village = self.random_element(table[code])[self.village_script]
+            return province, district, False, code, village
+        return province, district, False, self.random_element(codes), None
 
     def _street_for(self, locality: str, is_city: bool) -> str:
         if is_city and locality == self.kabul:
@@ -105,7 +132,7 @@ class Provider(AddressProvider):
         return "AF"
 
     def address(self) -> str:
-        province, locality, is_city, postcode = self._place()
-        street = f"{self.building_number()} {self._street_for(locality, is_city)}"
+        province, locality, is_city, postcode, village = self._place()
+        first = village or f"{self.building_number()} {self._street_for(locality, is_city)}"
         where = locality if is_city else f"{locality} {self.district_word}"
-        return self.separator.join((street, f"{postcode} {where}", f"{province} {self.province_word}"))
+        return self.separator.join((first, f"{postcode} {where}", f"{province} {self.province_word}"))

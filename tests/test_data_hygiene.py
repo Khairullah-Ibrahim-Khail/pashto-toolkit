@@ -266,7 +266,9 @@ def test_pashto_data_uses_pashto_letter_forms(provider_type):
             for char, why in forbidden.items():
                 if char in entry:
                     offenders.append(f"{provider_type}.{attr}: {entry!r} contains {why}")
-            for word in entry.split():
+            # a ZWNJ (U+200C) ends a written word inside a compound name
+            # (ولي‌الله), so the ي before it is word-final
+            for word in entry.replace("\u200c", " ").split():
                 for index, char in enumerate(word):
                     if char == "ي" and index != len(word) - 1:
                         offenders.append(f"{provider_type}.{attr}: {entry!r} has a medial ي; use ی U+06CC")

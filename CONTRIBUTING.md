@@ -32,6 +32,7 @@ src/pashto_toolkit/fake/providers/person/names.py              every name as a (
 src/pashto_toolkit/fake/providers/person/pa_AF/__init__.py     Pashto titles and e-mail domains
 src/pashto_toolkit/fake/providers/address/afghanistan.py       provinces, capitals, districts, streets
 src/pashto_toolkit/fake/providers/address/postcodes.py         generated: run tools/build_postcodes.py
+src/pashto_toolkit/fake/providers/address/villages.py          generated: run tools/build_villages.py
 ```
 
 **Add a name as a pair.** A name goes into `names.py` once, with its Latin

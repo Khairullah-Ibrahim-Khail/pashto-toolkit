@@ -4,7 +4,7 @@
 
 First release: Afghan test data in Pashto script (`pa_AF`) and Latin transliteration (`en_AF`), with **no runtime dependencies**.
 
-- 25 provider types (18 with Afghan data per locale, 7 language-independent) and 287 formatters per locale.
+- 25 provider types (18 with Afghan data per locale, 7 language-independent) and 288 formatters per locale.
 - Own generator core: seeded RNG, provider registration and dispatch, `{{token}}` template expansion, and `numerify`/`lexify`/`bothify` placeholder expansion.
 - Own check-digit implementations, all verified against reference values: Luhn (national ID, card numbers), GS1 (EAN-13, EAN-8, UPC-A, UPC-E), ISBN-10, ISBN-13, SBN, and ISO 13616 mod-97 (IBAN).
 - Afghan solar calendar conversion (`pashto_toolkit.fake.solar`), so `pa_AF.month_name()` is the Pashto solar month of the date (وری … کب). `en_AF` uses the English Gregorian months and days (January … December, Saturday … Friday).
@@ -33,6 +33,8 @@ Coherence (each record is now one real person or place):
 
 - An address mixed parts from anywhere: a Farah district with Khushal Khan Road, which is in Kabul, and a postcode of another province. Now the district lies in the province, the postcode is an official code of that district or of the provincial capital, and named Kabul streets appear only in Kabul city. Streets that could not be found in Kabul (Khushal Khan Road, Sher Shah Suri Road, Pul-e Mahmud Khan Road, Karte Char Road, Ahmad Shah Baba Road) were removed; the rest were checked against OpenStreetMap. Addresses follow Afghan Post's layout: house number first.
 - `pa_AF` addresses are Pashto text, so they now use Pashto digits (۰-۹).
+- Rural addresses name a real village (17,775 from GeoNames, CC BY 4.0, in all 34 provinces) that lies inside the address's postcode area; `village()` is new.
+- Names that are one word in Latin are one word in Pashto: امان‌الله with a zero-width non-joiner where the letters would join, شیردل written solid where they would not.
 - The `pa_AF` username came from a random Latin name, so زرشاله داور got `tasneem.sahil`. Every name is now stored once as a (Latin, Pashto) pair in `person/names.py`, and the username is built from the person's own name in both locales.
 - About 40 women's names (زرشاله, ژالۍ, سحر ګل, مینا…) were in the `pa_AF` men's list; duplicate spellings of one name (زرمنه/زرمینه, لخته/لښته, کشمله/کشماله) were removed; ختور, missing its first letter, is بختور.
 - `profile()` gave a person two different addresses (`residence` and `address`) and could give a dentist a birth date from last year. The residence is now the address, and a person with a job is 18 to 65.

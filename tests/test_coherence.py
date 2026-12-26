@@ -18,6 +18,7 @@ from pashto_toolkit.fake.providers.address.afghanistan import (
     postcode_tables,
 )
 from pashto_toolkit.fake.providers.address.postcodes import CITY, DISTRICT
+from pashto_toolkit.fake.providers.address.villages import by_postcode
 from pashto_toolkit.fake.providers.person.names import (
     FAMILY_NAMES,
     FEMALE_FIRST_NAMES,
@@ -33,14 +34,20 @@ def _index(locale):
     return 0 if locale == "en_AF" else 1
 
 
+VILLAGES = by_postcode()
+
+
 def _parse(address, locale):
-    """``(house, street, postcode, locality, province)`` of one address."""
+    """``(first line, postcode, locality, province)`` of one address.
+
+    The first line is "house-number street" in a city and the village in
+    the countryside.
+    """
     provider = provider_class("address", locale)
-    street_part, place_part, province_part = address.split(provider.separator)
-    house, street = street_part.split(" ", 1)
+    first, place_part, province_part = address.split(provider.separator)
     postcode, locality = place_part.split(" ", 1)
     province = province_part[: -len(provider.province_word) - 1]
-    return house, street, postcode.translate(TO_WESTERN), locality, province
+    return first, postcode.translate(TO_WESTERN), locality, province
 
 
 # --- the postcode table itself -------------------------------------------
@@ -77,18 +84,23 @@ def test_every_address_is_one_real_place(locale):
     kabul_only = {s[_index(locale)] for s in KABUL_STREETS}
     for _ in range(N):
         address = fake.address()
-        house, street, postcode, locality, province = _parse(address, locale)
+        first, postcode, locality, province = _parse(address, locale)
         assert province in capitals, address
         if locality == capitals[province]:
             assert postcode in city_codes[province], address
+            house, street = first.split(" ", 1)
+            assert house.translate(TO_WESTERN).isdigit(), address
+            if street in kabul_only:
+                assert locality == provider.kabul, f"a Kabul street outside Kabul city: {address}"
         else:
             assert locality.endswith(" " + provider.district_word), address
             district = locality[: -len(provider.district_word) - 1]
             assert district in provider.districts[province], address
             assert postcode in district_codes[(province, district)], address
-        if street in kabul_only:
-            assert locality == provider.kabul, f"a Kabul street outside Kabul city: {address}"
-        assert house.translate(TO_WESTERN).isdigit(), address
+            # a rural address names a real village inside that postcode area
+            villages = {pair[_index(locale)] for pair in VILLAGES.get(postcode, [])}
+            if villages:
+                assert first in villages, f"{first!r} is not a village of {postcode}: {address}"
 
 
 def test_both_locales_describe_the_same_places():
@@ -97,7 +109,11 @@ def test_both_locales_describe_the_same_places():
     for _ in range(300):
         p = _parse(pa.address(), "pa_AF")
         e = _parse(en.address(), "en_AF")
-        assert p[0].translate(TO_WESTERN) == e[0] and p[2] == e[2], (p, e)
+        assert p[1] == e[1], (p, e)
+        if p[0][0].translate(TO_WESTERN).isdigit():
+            assert p[0].split(" ")[0].translate(TO_WESTERN) == e[0].split(" ")[0], (p, e)
+        else:
+            assert (e[0], p[0]) in VILLAGES[e[1]], (p, e)
 
 
 def test_pashto_addresses_use_pashto_digits():
@@ -162,3 +178,40 @@ def test_no_womens_name_is_in_the_mens_list_by_mistake():
     male = {p[1] for p in MALE_FIRST_NAMES}
     for name in ("ځالنده", "زرمینه", "ژالۍ", "ګل غوټۍ", "مینا", "سحر ګل", "زرشاله", "بله نشته"):
         assert name not in male, name
+
+
+@pytest.mark.parametrize("pairs", [MALE_FIRST_NAMES, FEMALE_FIRST_NAMES, FAMILY_NAMES])
+def test_a_one_word_name_is_one_word_in_pashto(pairs):
+    """Amanullah is امان‌الله: joined by a ZWNJ, not split by a space.
+
+    A ZWNJ is used only after a letter that would otherwise join the next
+    one; after ر, د, ا and the like the parts are simply written together.
+    """
+    joining_breaks = set("اآدذرزژړډږوۍء")
+    for latin, pashto in pairs:
+        if " " not in latin:
+            assert " " not in pashto, (latin, pashto)
+        for i, char in enumerate(pashto):
+            if char == "\u200c":
+                assert pashto[i - 1] not in joining_breaks, f"needless ZWNJ in {pashto!r}"
+
+
+def test_villages_are_standard_pashto_and_lie_in_linked_postcode_areas():
+    """Every village: a linked rural postcode, Pashto letters, matched pair."""
+    rural = {code for codes in DISTRICT.values() for code in codes}
+    assert len(VILLAGES) > 350
+    assert sum(map(len, VILLAGES.values())) > 15000
+    for code, pairs in VILLAGES.items():
+        assert code in rural, code
+        for latin, pashto in pairs:
+            assert re.fullmatch(r"[A-Za-z][A-Za-z' \-]+", latin), latin
+            assert not set(pashto) & set("كىگہھٹڈڑے"), pashto
+            for word in pashto.replace("\u200c", " ").split():
+                assert "ي" not in word[:-1], pashto
+            if " " not in latin:
+                assert " " not in pashto, (latin, pashto)
+
+
+def test_villages_reach_every_province():
+    provinces = {key[0] for key, codes in DISTRICT.items() if any(code in VILLAGES for code in codes)}
+    assert len(provinces) == 34, sorted(provinces)
