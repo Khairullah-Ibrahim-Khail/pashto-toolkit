@@ -62,7 +62,7 @@ class Provider(BaseProvider):
         """A small record: username, name, sex, address, mail, birthdate.
 
         ``safe_mail=True`` puts the mail at a domain reserved for testing
-        (example.com, .net, .org), so it can never reach a real mailbox.
+        (example.com, .net, .org), which are meant for non-deliverable test addresses.
         """
         chosen = self._sex(sex)
         identity = self._identity(chosen, safe_mail)
@@ -81,7 +81,7 @@ class Provider(BaseProvider):
         """A full record. ``fields`` selects a subset, in the order given.
 
         ``safe_mail=True`` puts the mail at a domain reserved for testing
-        (example.com, .net, .org), so it can never reach a real mailbox.
+        (example.com, .net, .org), which are meant for non-deliverable test addresses.
         """
         chosen = self._sex(sex)
         identity = self._identity(chosen, safe_mail)

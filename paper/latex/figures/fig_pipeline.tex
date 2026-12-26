@@ -1,0 +1,41 @@
+% Fig.: data pipeline, from sources to shipped tables to evaluation (fixed grid, cm)
+\begin{tikzpicture}[font=\scriptsize,x=1cm,y=1cm,
+  src/.style={draw,rounded corners=2pt,align=left,inner sep=2.5pt,fill=orange!12,text width=3.2cm},
+  bstep/.style={draw,rounded corners=2pt,align=left,inner sep=2.5pt,fill=green!8,text width=5.0cm},
+  bout/.style={draw,rounded corners=2pt,align=left,inner sep=2.5pt,fill=blue!8,text width=3.3cm},
+  head/.style={font=\footnotesize\bfseries,align=center},
+  arr/.style={-{Stealth[length=1.7mm]},thick,black!65}]
+\node[head] at (1.6,1.2) {Sources};
+\node[head] at (6.3,1.2) {Build and checks};
+\node[head] at (11.05,1.2) {Shipped tables};
+% row 1: postcodes
+\node[src]   (ap) at (1.6,0)  {\textbf{Afghan Post}: 1{,}408 postcode areas, one code each};
+\node[bstep] (bp) at (6.3,0)  {\texttt{build\_postcodes.py}: city codes (01--50) per capital; rural codes linked to districts: 357 automatic, 14 by hand, 4 unlinked};
+\node[bout]  (o1) at (11.05,0)   {\texttt{postcodes.py}: 977 city + 377 rural = 1{,}354 codes};
+% row 2: villages
+\node[src]   (gn) at (1.6,-1.85) {\textbf{GeoNames}: 75{,}843 entries for Afghanistan};
+\node[bstep] (bv) at (6.3,-1.85) {\texttt{build\_villages.py}: populated place $\rightarrow$ standard Pashto spelling $\rightarrow$ consonant match ($\geq$0.7) $\rightarrow$ inside a linked rural postcode area};
+\node[bout]  (o2) at (11.05,-1.85)  {\texttt{villages.py}: 17{,}775 villages in 372 of 377 rural areas};
+% row 3: districts
+\node[src]   (dl) at (1.6,-3.55) {\textbf{District list} (secondary): 34 provinces, 409 districts};
+\node[bstep] (cx) at (6.3,-3.55) {cross-checks: Gizab moved to Daykundi (Afghan Post); COD-AB: 383 of 409 match by name};
+\node[bout]  (o3) at (11.05,-3.55)  {\texttt{afghanistan.py}: provinces, capitals, districts};
+% row 4: names
+\node[src]   (au) at (1.6,-5.0) {\textbf{Author curation}: 374/237/128 names, 135 occupations};
+\node[bstep] (pr) at (6.3,-5.0) {one (Latin, Pashto) row per item; tests enforce letter forms, \emph{ye} rules, ZWNJ};
+\node[bout]  (o4) at (11.05,-5.0)  {\texttt{names.py}, \texttt{jobs.py}};
+% row 5: streets
+\node[src]   (osm) at (1.6,-6.2) {\textbf{OpenStreetMap}: 9 named Kabul streets};
+\node[bstep] (vs)  at (6.3,-6.2) {checked in OSM; used only for Kabul};
+\node[bout]  (o5)  at (11.05,-6.2)  {Kabul street table};
+\foreach \a/\b in {ap/bp,gn/bv,dl/cx,au/pr,osm/vs,bp/o1,bv/o2,cx/o3,pr/o4,vs/o5} \draw[arr] (\a) -- (\b);
+% generator and evaluation
+\node[draw,rounded corners=2pt,fill=blue!15,align=center,inner sep=3pt,text width=12.4cm] (gen) at (6.35,-7.4)
+  {\textbf{Generator}: 288 formatters per locale, coherent records (Fig.~\ref{fig:record}), no runtime dependencies};
+\draw[arr] (o5) -- (o5 |- gen.north);
+\node[draw,rounded corners=2pt,fill=gray!12,align=left,inner sep=3pt,text width=12.4cm] (ev) at (6.35,-8.75)
+  {\textbf{Evaluation} (Table~\ref{tab:experiments}): independent validators E2--E5; script check E6; reproducibility E7;
+  internal consistency E8; performance E9; inventory E10; coherence E11 (Afghan Post file, link table, own tables);
+  validity E12 and coherence E11 over three versions; coverage E13; comparison with Faker E1, E14; headless-browser test E15};
+\draw[arr] (gen) -- (ev);
+\end{tikzpicture}

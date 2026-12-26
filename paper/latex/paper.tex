@@ -10,7 +10,7 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 % Items the author must decide before submission are printed in red.
@@ -227,22 +227,7 @@ with a deprecation warning, so older code keeps working.
 
 \begin{figure}[tbp]
 \centering
-\begin{tikzpicture}[font=\small,node distance=6mm and 8mm,
-  box/.style={draw,rounded corners,align=center,minimum height=8mm,fill=#1},box/.default=white]
-\node[box=blue!8] (pf) {\texttt{PashtoFaker(locale, seed)}};
-\node[box=blue!8,below=of pf] (gen) {\texttt{Generator}\\ seeded RNG, formatter registry, \texttt{\{\{token\}\}} templates};
-\node[box=green!8,below left=8mm and -14mm of gen] (base) {25 provider types\\ (base classes: behaviour)};
-\node[box=orange!10,below right=8mm and -14mm of gen] (loc) {locale views\\ \texttt{ps\_AF}: column 2 \quad \texttt{en\_AF}: column 1};
-\node[box=gray!10,below=of loc] (shared) {shared (Latin, Pashto) tables:\\ names, jobs, provinces, districts,\\ streets, banks, calendar};
-\node[box=gray!10,below=of shared] (off) {official data: Afghan Post postcodes,\\ GeoNames villages by postcode area};
-\node[box=gray!10,below=of base] (chk) {\texttt{checksums}: Luhn, GS1,\\ ISBN, MOD 97-10;\ \texttt{solar}};
-\draw[-{Stealth}] (pf) -- (gen);
-\draw[-{Stealth}] (gen) -- (base);
-\draw[-{Stealth}] (gen) -- (loc);
-\draw[-{Stealth}] (loc) -- (shared);
-\draw[-{Stealth}] (shared) -- (off);
-\draw[-{Stealth}] (base) -- (chk);
-\end{tikzpicture}
+\input{figures/fig_arch}
 \caption{Architecture. Behaviour lives in base providers. Every name, job and
 place is stored once as a (Latin, Pashto) pair, and each locale reads one
 column, so the two scripts cannot drift apart.}
@@ -302,7 +287,18 @@ delivery zone~\cite{upu2025afghanistan,afghanpost2024postcodes}. We linked
 judgement (a spelling variant or a second name of the district) are listed in
 the build script, most with the source that confirms them. In a person's \texttt{profile()} the user name and e-mail are
 built from the person's own name, the residence is the address, and anyone
-with a job is between 18 and 65 years old.
+with a job is between 18 and 65 years old. Fig.~\ref{fig:record} shows the
+whole procedure.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig_record}
+\caption{How \texttt{profile()} builds one record. The person (left) and the
+place (right) are each built as a chain, so the user name follows the name and
+the village or street follows the postcode. Both locales run the same steps
+with the same random draws; only the script of the output differs.}
+\label{fig:record}
+\end{figure}
 
 \paragraph{Real villages} The 17{,}775 villages come from the GeoNames
 gazetteer~\cite{geonames}. Each was placed in an official rural postcode area
@@ -388,6 +384,19 @@ districts match a COD-AB district name in the same province by spelling
 not yet been reviewed one by one. Postcodes and their areas come from Afghan
 Post~\cite{afghanpost2024postcodes}, villages from GeoNames~\cite{geonames},
 and the named Kabul streets from OpenStreetMap~\cite{openstreetmap}.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig_pipeline}
+\caption{From sources to shipped tables and their evaluation. Counts are
+those of v0.1.0 and are reproduced by \texttt{paper/experiments/geo\_processing.py}
+and experiment E10. Orange: sources; green: build steps and checks; blue:
+tables shipped with the library.}
+\label{fig:pipeline}
+\end{figure}
+
+Fig.~\ref{fig:pipeline} summarises how each source becomes a table in the
+library and how the tables are then evaluated.
 
 \paragraph{Spellings and pairs} Each name and occupation was paired by hand
 with one Latin spelling. Pashto names have no single standard

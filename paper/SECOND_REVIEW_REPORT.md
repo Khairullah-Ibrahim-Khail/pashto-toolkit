@@ -130,3 +130,15 @@ Run on the GeoNames file used for the build:
 - optionally, a manual review of the 26 unmatched districts.
 
 No major revision is needed.
+
+## Addendum: figures
+
+After the review, the author found that Fig. 1 (architecture) ran past the right margin of page 6. The following changes were made, and all 30 pages were checked visually.
+
+| Figure | Change |
+|---|---|
+| Fig. 1, architecture | Redrawn with widths tied to `\textwidth`; it now fits the text block. Stored in `latex/figures/fig_arch.tex`. |
+| Fig. 2 (new), record generation | Shows how `profile()` builds one record, following the code: name and user name; the `safe_mail` branch; capital in 1 of 3 cases or a district; city postcode and street (named streets only in Kabul) or rural postcode and village; address = residence; working age 18–65. |
+| Fig. 3 (new), data pipeline | Sources → build steps and checks → shipped tables → generator → evaluation, with the verified counts (1,408 / 977 + 377 = 1,354; 75,843 → 17,775; 383 of 409 in COD-AB; 357 + 14 links). |
+
+Later figures are renumbered automatically (Figs. 4–8), and page numbers have moved by up to two pages from those in the table above.
