@@ -1,4 +1,4 @@
-"""Afghanistan Pashto locale (``pa_AF``).
+"""Afghanistan Pashto locale (``ps_AF``).
 
 Personal names in Pashto script: male and female given names, family names,
 honorifics, plus Latin-transliterated pools used to build usernames and email
@@ -38,11 +38,11 @@ class Provider(PersonProvider):
         "آغلې", "محترمه", "بي بي", "میرمن", "ډاکټرې",
     ]
 
-    pashto_male_first_names = column(MALE_FIRST_NAMES, "pa_AF")
+    pashto_male_first_names = column(MALE_FIRST_NAMES, "ps_AF")
 
-    pashto_female_first_names = column(FEMALE_FIRST_NAMES, "pa_AF")
+    pashto_female_first_names = column(FEMALE_FIRST_NAMES, "ps_AF")
 
-    last_names = column(FAMILY_NAMES, "pa_AF")
+    last_names = column(FAMILY_NAMES, "ps_AF")
 
     # ================ Email section =====================
     # Usernames and email addresses are Latin, so they draw on the en_AF

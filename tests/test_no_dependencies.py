@@ -12,7 +12,7 @@ ALLOWED_TOP_LEVEL = {
     "ast", "builtins", "collections", "csv", "datetime", "decimal", "enum",
     "hashlib", "importlib", "io", "json", "math", "pathlib", "random", "re", "string",
     "struct", "sys", "tarfile", "types", "typing", "unicodedata", "uuid",
-    "xml", "zipfile", "zlib", "pashto_toolkit",
+    "warnings", "xml", "zipfile", "zlib", "pashto_toolkit",
 }
 
 

@@ -4,7 +4,7 @@ No third-party dependency; the generator core lives in :mod:`.core`.
 
     from pashto_toolkit.fake import PashtoFaker
 
-    fake = PashtoFaker()            # pa_AF, Pashto script
+    fake = PashtoFaker()            # ps_AF, Pashto script
     fake.name()                     # 'الحاج کبیر سور'
     fake.province()                 # 'کندهار'
     fake.afghan_id()                # '6768-223-117-276'
@@ -22,6 +22,7 @@ from .providers import (
     LOCALES,
     PROVIDER_TYPES,
     base_module,
+    canonical_locale,
     global_provider_class,
     global_provider_classes,
     provider_class,
@@ -30,7 +31,7 @@ from .providers import (
 )
 from .types import CreditCard, SexLiteral
 
-DEFAULT_LOCALE = "pa_AF"
+DEFAULT_LOCALE = "ps_AF"
 
 __all__ = [
     "ALL_PROVIDER_TYPES",
@@ -58,9 +59,10 @@ __all__ = [
 def PashtoFaker(locale: str = DEFAULT_LOCALE, seed: int | None = None) -> Generator:
     """Return a generator with every Afghanistan provider for ``locale``.
 
-    :param locale: ``"pa_AF"`` (Pashto script) or ``"en_AF"`` (transliteration).
+    :param locale: ``"ps_AF"`` (Pashto script) or ``"en_AF"`` (transliteration).
     :param seed: seeds the generator, so a run is reproducible.
     """
+    locale = canonical_locale(locale)
     if locale not in LOCALES:
         raise ValueError(f"Unknown locale {locale!r}. Expected one of {LOCALES}.")
     generator = Generator(locale=locale, seed=seed)

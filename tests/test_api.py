@@ -34,7 +34,7 @@ def test_the_locale_provider_wins_over_its_base(locale):
     """A base provider must never shadow the locale's own data."""
     fake = PashtoFaker(locale)
     assert fake.province() is not None
-    # person/pa_AF overrides name(); the base version would raise on empty tables.
+    # person/ps_AF overrides name(); the base version would raise on empty tables.
     assert fake.name()
 
 
@@ -56,8 +56,8 @@ def test_formatters_are_discoverable():
 
 
 def test_add_providers_onto_a_bare_generator():
-    generator = Generator("pa_AF", seed=1)
-    added = pashto_toolkit.add_providers(generator, "pa_AF")
+    generator = Generator("ps_AF", seed=1)
+    added = pashto_toolkit.add_providers(generator, "ps_AF")
     # Both the locale providers and the language-independent ones.
     assert set(added) == set(ALL_PROVIDER_TYPES)
     assert generator.province()
@@ -78,7 +78,7 @@ def test_available_locales_and_version():
 
 def test_unknown_provider_names_are_rejected():
     with pytest.raises(ValueError):
-        provider_class("nope", "pa_AF")
+        provider_class("nope", "ps_AF")
     with pytest.raises(ValueError):
         provider_class("person", "xx_XX")
 
@@ -106,3 +106,17 @@ def test_iban_has_correct_check_digits(locale):
         rearranged = iban[4:] + iban[:4]
         numeric = "".join(str(ord(c) - 55) if c.isalpha() else c for c in rearranged)
         assert int(numeric) % 97 == 1, f"bad IBAN check digits: {iban}"
+
+
+def test_old_locale_name_still_works_with_a_warning():
+    """'pa' is Punjabi; the Pashto locale is ps_AF. The old name must not break."""
+    import warnings
+
+    from pashto_toolkit import PashtoFaker
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        old = PashtoFaker("pa_AF", seed=5)
+    assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+    assert old.current_locale == "ps_AF"
+    assert old.name() == PashtoFaker("ps_AF", seed=5).name()

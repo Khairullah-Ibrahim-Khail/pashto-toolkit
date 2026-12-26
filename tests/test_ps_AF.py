@@ -49,7 +49,7 @@ REPEAT = 30
 )
 def test_formatter_returns_pashto(pa, formatter):
     for _ in range(REPEAT):
-        assert_pashto(getattr(pa, formatter)(), f"pa_AF.{formatter}")
+        assert_pashto(getattr(pa, formatter)(), f"ps_AF.{formatter}")
 
 
 def test_address_is_pashto_with_a_postcode(pa):
@@ -89,10 +89,10 @@ def test_country_code_is_afghanistan(pa):
 def test_latin_formatters_stay_latin(pa):
     """Identifiers that must stay machine-readable are not localized."""
     for _ in range(REPEAT):
-        assert_latin(pa.email(), "pa_AF.email")
-        assert_latin(pa.user_name(), "pa_AF.user_name")
-        assert_latin(pa.swift(), "pa_AF.swift")
-        assert_latin(pa.domain_name(), "pa_AF.domain_name")
+        assert_latin(pa.email(), "ps_AF.email")
+        assert_latin(pa.user_name(), "ps_AF.user_name")
+        assert_latin(pa.swift(), "ps_AF.swift")
+        assert_latin(pa.domain_name(), "ps_AF.domain_name")
 
 
 def test_email_is_well_formed(pa):
@@ -103,7 +103,7 @@ def test_email_is_well_formed(pa):
 def test_lorem_draws_on_the_pashto_word_list(pa):
     from pashto_toolkit.fake.providers import provider_class
 
-    words = set(provider_class("lorem", "pa_AF").word_list)
+    words = set(provider_class("lorem", "ps_AF").word_list)
     assert len(words) > 100, "the Pashto word list looks truncated"
     for _ in range(REPEAT):
         assert pa.word() in words
@@ -117,7 +117,7 @@ def test_honorifics_are_titles_not_given_names(pa):
     """
     from pashto_toolkit.fake.providers import provider_class
 
-    cls = provider_class("person", "pa_AF")
+    cls = provider_class("person", "ps_AF")
     titles = set(cls.prefixes_male) | set(cls.prefixes_female)
     not_titles = {"نجيب", "غلام", "ظاهر", "ښایسته"}
     assert not (titles & not_titles), f"given names used as honorifics: {sorted(titles & not_titles)}"
@@ -129,8 +129,8 @@ def test_most_names_carry_no_honorific(pa):
     """Regression: every generated name used to be prefixed with a title."""
     from pashto_toolkit.fake.providers import provider_class
 
-    titles = set(provider_class("person", "pa_AF").prefixes_male)
-    titles |= set(provider_class("person", "pa_AF").prefixes_female)
+    titles = set(provider_class("person", "ps_AF").prefixes_male)
+    titles |= set(provider_class("person", "ps_AF").prefixes_female)
     names = [pa.name() for _ in range(400)]
     with_title = sum(n.split()[0] in titles for n in names)
     assert 0 < with_title < len(names) * 0.6, f"{with_title}/{len(names)} names carry an honorific"

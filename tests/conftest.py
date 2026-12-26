@@ -11,7 +11,7 @@ LATIN_LETTERS = re.compile(r"[A-Za-z]")
 
 @pytest.fixture
 def pa():
-    return PashtoFaker("pa_AF")
+    return PashtoFaker("ps_AF")
 
 
 @pytest.fixture

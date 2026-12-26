@@ -1,7 +1,7 @@
 """Occupations as (English, Pashto) pairs.
 
 One table for both locales, so a person keeps the same job in either
-script: ``en_AF`` reads the first column and ``pa_AF`` the second.
+script: ``en_AF`` reads the first column and ``ps_AF`` the second.
 """
 
 JOBS = (

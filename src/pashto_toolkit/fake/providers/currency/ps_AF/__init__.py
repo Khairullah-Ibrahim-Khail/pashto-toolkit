@@ -2,7 +2,7 @@ from .. import Provider as CurrencyProvider
 
 
 class Provider(CurrencyProvider):
-    """Currency provider for the Pashto locale (``pa_AF``)."""
+    """Currency provider for the Pashto locale (``ps_AF``)."""
 
     currencies = (
         ("AFN", "افغانۍ", "؋"),

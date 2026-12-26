@@ -198,7 +198,7 @@ def test_solar_calendar_conversion(gregorian, solar):
 
 
 def test_month_name_follows_the_locale_calendar(fake, monkeypatch):
-    """pa_AF gives the Pashto solar month; en_AF gives the Gregorian month."""
+    """ps_AF gives the Pashto solar month; en_AF gives the Gregorian month."""
     names = provider_class("date_time", fake.current_locale).month_names
     monkeypatch.setitem(fake._formatters, "date_object", lambda: date(2026, 1, 15))
     for provider in fake.providers:
@@ -232,7 +232,7 @@ def test_districts_missing_before_are_present(district):
 
 
 def test_both_locales_describe_the_same_districts():
-    pa = provider_class("address", "pa_AF")
+    pa = provider_class("address", "ps_AF")
     en = provider_class("address", "en_AF")
     assert len(pa.provinces) == len(en.provinces) == 34
     for p_pa, p_en in zip(pa.provinces, en.provinces, strict=True):
@@ -248,7 +248,7 @@ def test_no_district_is_listed_twice_in_a_province():
 
 
 def test_pashto_addresses_use_the_arabic_comma_and_say_ولسوالي():
-    fake = PashtoFaker("pa_AF", seed=3)
+    fake = PashtoFaker("ps_AF", seed=3)
     for _ in range(500):
         value = fake.address()
         assert "," not in value and "،" in value, value
@@ -269,7 +269,7 @@ def test_no_iranian_or_place_name_surnames():
 
 
 def test_titles_are_not_given_names():
-    pa = provider_class("person", "pa_AF")
+    pa = provider_class("person", "ps_AF")
     en = provider_class("person", "en_AF")
     assert not set(pa.pashto_male_first_names) & {"ښاغلې", "پوهاند", "حاجی", "ملا", "خان"}
     assert not set(en.pashto_male_first_names) & {"Haji", "Mullah", "Khan", "Grant", "Abdul"}
@@ -277,24 +277,24 @@ def test_titles_are_not_given_names():
 
 def test_feminine_names_end_in_the_standard_letter():
     """ملالي / ملالئ / ملالۍ were all listed; the standard ending is ۍ."""
-    for name in provider_class("person", "pa_AF").pashto_female_first_names:
+    for name in provider_class("person", "ps_AF").pashto_female_first_names:
         assert not re.search(r"(ئ|یي|ئي)$", name), name
 
 
 def test_masculine_names_do_not_end_in_a_feminine_letter():
-    for name in provider_class("person", "pa_AF").pashto_male_first_names:
+    for name in provider_class("person", "ps_AF").pashto_male_first_names:
         assert not re.search(r"[ېۍئ]$", name), name
 
 
 def test_names_never_stack_two_word_titles():
-    fake = PashtoFaker("pa_AF", seed=4)
+    fake = PashtoFaker("ps_AF", seed=4)
     for _ in range(5000):
         assert "بي بي بي بي" not in fake.name()
 
 
 # --- other data ----------------------------------------------------------------------
 def test_both_locales_list_the_same_banks():
-    assert len(provider_class("bank", "pa_AF").banks) == len(provider_class("bank", "en_AF").banks)
+    assert len(provider_class("bank", "ps_AF").banks) == len(provider_class("bank", "en_AF").banks)
 
 
 def _colour_keys(locale):
@@ -311,19 +311,19 @@ def test_no_colour_name_is_defined_twice(locale):
 
 
 def test_pashto_colours_use_pashto_colour_words():
-    for name in _colour_keys("pa_AF"):
+    for name in _colour_keys("ps_AF"):
         assert not re.search(r"سبز|آبی|تیره|روشن", name), name
 
 
 def test_pashto_jobs_hold_no_known_non_occupations():
-    jobs = set(provider_class("job", "pa_AF").jobs)
+    jobs = set(provider_class("job", "ps_AF").jobs)
     assert not jobs & {"تخم", "رنګ", "حلوا", "کتابتون", "مینځل", "اوبدل", "زیور", "عطر", "پوسته",
                        "کارګران", "پیلوټ", "ده ژوند محافظ"}
 
 
 # --- Pashto only: day names, no Persian/Dari names, Afghan orthography ---------------
 def test_day_names_pashto_in_pa_af_english_in_en_af():
-    assert provider_class("date_time", "pa_AF").day_names == (
+    assert provider_class("date_time", "ps_AF").day_names == (
         "پیلنۍ", "یونۍ", "دونۍ", "منځنۍ", "څلورنۍ", "پینځنۍ", "جمعه")
     assert provider_class("date_time", "en_AF").day_names == (
         "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
@@ -348,7 +348,7 @@ PERSIAN_NAMES_EN = {
 }
 
 
-@pytest.mark.parametrize("locale,banned", [("pa_AF", PERSIAN_NAMES_PA), ("en_AF", PERSIAN_NAMES_EN)])
+@pytest.mark.parametrize("locale,banned", [("ps_AF", PERSIAN_NAMES_PA), ("en_AF", PERSIAN_NAMES_EN)])
 def test_no_persian_or_dari_names(locale, banned):
     person = provider_class("person", locale)
     pools = ("pashto_male_first_names", "pashto_female_first_names", "last_names",
@@ -358,12 +358,12 @@ def test_no_persian_or_dari_names(locale, banned):
 
 
 def test_no_persian_zada_suffix():
-    assert "زاده" not in provider_class("person", "pa_AF").suffixes
+    assert "زاده" not in provider_class("person", "ps_AF").suffixes
     assert "zada" not in provider_class("person", "en_AF").suffixes
 
 
 def test_final_i_is_written_with_ye_with_dots():
-    names = set(provider_class("person", "pa_AF").pashto_male_first_names)
+    names = set(provider_class("person", "ps_AF").pashto_male_first_names)
     assert {"سامي", "زکي", "صافي", "ولي"} <= names
     assert not names & {"سامی", "زکی", "صافی", "ولی"}
 

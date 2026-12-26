@@ -5,7 +5,7 @@ class Provider(InternetProvider):
     """Internet provider for Afghanistan (English Pashto locale)."""
 
     # Used by fake.safe_email()
-    safe_email_tlds = ("com", "net", "org", "af")
+    safe_email_tlds = ("com", "net", "org")  # reserved for testing (RFC 2606); example.af is not
 
     # Used by fake.free_email()
     free_email_domains = (

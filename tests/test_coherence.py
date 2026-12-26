@@ -27,7 +27,7 @@ from pashto_toolkit.fake.providers.person.names import (
 
 N = 3000
 TO_WESTERN = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
-LOCALES = ("pa_AF", "en_AF")
+LOCALES = ("ps_AF", "en_AF")
 
 
 def _index(locale):
@@ -104,10 +104,10 @@ def test_every_address_is_one_real_place(locale):
 
 
 def test_both_locales_describe_the_same_places():
-    """Seeded alike, pa_AF and en_AF give the same place in two scripts."""
-    pa, en = PashtoFaker("pa_AF", seed=9), PashtoFaker("en_AF", seed=9)
+    """Seeded alike, ps_AF and en_AF give the same place in two scripts."""
+    pa, en = PashtoFaker("ps_AF", seed=9), PashtoFaker("en_AF", seed=9)
     for _ in range(300):
-        p = _parse(pa.address(), "pa_AF")
+        p = _parse(pa.address(), "ps_AF")
         e = _parse(en.address(), "en_AF")
         assert p[1] == e[1], (p, e)
         if p[0][0].translate(TO_WESTERN).isdigit():
@@ -117,7 +117,7 @@ def test_both_locales_describe_the_same_places():
 
 
 def test_pashto_addresses_use_pashto_digits():
-    fake = PashtoFaker("pa_AF", seed=2)
+    fake = PashtoFaker("ps_AF", seed=2)
     for _ in range(500):
         assert not re.search(r"[0-9]", fake.address())
         assert re.fullmatch(r"[۰-۹]{6}", fake.postcode())
@@ -225,6 +225,19 @@ def test_job_is_the_same_in_both_scripts():
     english = dict((pashto, latin) for latin, pashto in JOBS)
     assert len(english) == len(JOBS) == len({latin for latin, _ in JOBS})
     for seed in range(300):
-        pa = PashtoFaker("pa_AF", seed=seed).profile(fields=["job"])["job"]
+        pa = PashtoFaker("ps_AF", seed=seed).profile(fields=["job"])["job"]
         en = PashtoFaker("en_AF", seed=seed).profile(fields=["job"])["job"]
         assert english[pa] == en, (seed, pa, en)
+
+
+@pytest.mark.parametrize("locale", ["ps_AF", "en_AF"])
+def test_safe_mail_never_leaves_the_reserved_test_domains(locale):
+    """example.com/.net/.org are reserved for testing (RFC 2606); example.af is not."""
+    reserved = ("@example.com", "@example.net", "@example.org")
+    fake = PashtoFaker(locale, seed=3)
+    for _ in range(500):
+        assert fake.safe_email().endswith(reserved)
+        person = fake.profile(fields=["username", "mail"], safe_mail=True)
+        assert person["mail"] == person["username"] + person["mail"][len(person["username"]):]
+        assert person["mail"].endswith(reserved)
+        assert fake.simple_profile(safe_mail=True)["mail"].endswith(reserved)

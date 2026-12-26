@@ -5,7 +5,7 @@ from typing import Sequence
 from ...core import BaseProvider
 
 #: Afghanistan, which is the only country these locales describe.
-COUNTRY_NAME = {"pa_AF": "افغانستان", "en_AF": "Afghanistan"}
+COUNTRY_NAME = {"ps_AF": "افغانستان", "en_AF": "Afghanistan"}
 COUNTRY_CODE = "AF"
 
 

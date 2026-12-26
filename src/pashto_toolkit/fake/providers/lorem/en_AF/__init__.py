@@ -5,7 +5,7 @@ class Provider(LoremProvider):
     """Lorem provider for Afghanistan (``en_AF``).
 
     ``en_AF`` is the English-transliteration locale, so its filler text is
-    English. The Pashto word list lives in ``pa_AF``.
+    English. The Pashto word list lives in ``ps_AF``.
     """
 
     word_list = (

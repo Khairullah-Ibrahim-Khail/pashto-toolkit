@@ -180,7 +180,7 @@ class Generator:
 
     Formatters are reached as attributes::
 
-        gen = Generator("pa_AF")
+        gen = Generator("ps_AF")
         gen.name()
         gen.province()
 
@@ -191,7 +191,7 @@ class Generator:
     #: because ``locale`` is itself a formatter, from the misc provider.
     current_locale: str
 
-    def __init__(self, locale: str = "pa_AF", seed: int | None = None) -> None:
+    def __init__(self, locale: str = "ps_AF", seed: int | None = None) -> None:
         self.current_locale = locale
         self.random = _random.Random(seed)
         self._formatters: Dict[str, Callable[..., Any]] = {}

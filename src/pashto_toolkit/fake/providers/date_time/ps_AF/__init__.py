@@ -2,7 +2,7 @@ from .. import Provider as DateTimeProvider
 
 
 class Provider(DateTimeProvider):
-    """Dates for ``pa_AF``: Pashto day names and Pashto solar month names."""
+    """Dates for ``ps_AF``: Pashto day names and Pashto solar month names."""
 
     # The week starts on Saturday. Pashto day names.
     day_names = (

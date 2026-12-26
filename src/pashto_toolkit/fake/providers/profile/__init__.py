@@ -37,11 +37,14 @@ class Provider(BaseProvider):
     def _name_for(self, sex: SexLiteral) -> str:
         return self.generator.format("name_male" if sex == "M" else "name_female")
 
-    def _identity(self, sex: SexLiteral) -> Dict[str, Any]:
+    #: Domains reserved for testing by RFC 2606: mail sent there reaches no one.
+    reserved_mail_domains: Sequence[str] = ("example.com", "example.net", "example.org")
+
+    def _identity(self, sex: SexLiteral, safe_mail: bool = False) -> Dict[str, Any]:
         """A name with a username and address derived from it.
 
         One record describes one person, so the username and mail are built
-        from the name rather than drawn separately. In ``pa_AF`` the display
+        from the name rather than drawn separately. In ``ps_AF`` the display
         name is in Pashto script and cannot be transliterated here, so the
         username falls back to the Latin pools; it still matches the mail.
         """
@@ -49,13 +52,20 @@ class Provider(BaseProvider):
         # pass the gender too, so the fallback pool matches when the display
         # name cannot be transliterated
         username = self.generator.format("user_name", sex, name)
-        domain = self.generator.format("free_email_domain")
+        if safe_mail:
+            domain = self.random_element(self.reserved_mail_domains)
+        else:
+            domain = self.generator.format("free_email_domain")
         return {"name": name, "username": username, "mail": f"{username}@{domain}"}
 
-    def simple_profile(self, sex: SexLiteral | None = None) -> Dict[str, Any]:
-        """A small record: username, name, sex, address, mail, birthdate."""
+    def simple_profile(self, sex: SexLiteral | None = None, safe_mail: bool = False) -> Dict[str, Any]:
+        """A small record: username, name, sex, address, mail, birthdate.
+
+        ``safe_mail=True`` puts the mail at a domain reserved for testing
+        (example.com, .net, .org), so it can never reach a real mailbox.
+        """
         chosen = self._sex(sex)
-        identity = self._identity(chosen)
+        identity = self._identity(chosen, safe_mail)
         return {
             "username": identity["username"],
             "name": identity["name"],
@@ -65,10 +75,16 @@ class Provider(BaseProvider):
             "birthdate": self.generator.format("date_of_birth", *self.adult_ages),
         }
 
-    def profile(self, fields: Sequence[str] | None = None, sex: SexLiteral | None = None) -> Dict[str, Any]:
-        """A full record. ``fields`` selects a subset, in the order given."""
+    def profile(
+        self, fields: Sequence[str] | None = None, sex: SexLiteral | None = None, safe_mail: bool = False
+    ) -> Dict[str, Any]:
+        """A full record. ``fields`` selects a subset, in the order given.
+
+        ``safe_mail=True`` puts the mail at a domain reserved for testing
+        (example.com, .net, .org), so it can never reach a real mailbox.
+        """
         chosen = self._sex(sex)
-        identity = self._identity(chosen)
+        identity = self._identity(chosen, safe_mail)
         # one person lives in one place: the residence is the address
         address = self.generator.format("address")
         record: Dict[str, Any] = {

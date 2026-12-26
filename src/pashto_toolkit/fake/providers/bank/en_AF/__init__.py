@@ -18,7 +18,7 @@ class Provider(BankProvider):
     # A BIC branch code is exactly 3 characters; XXX means the primary office.
     swift_branch_codes = ("001", "002", "003", "004", "005", "ATM", "XXX", "BR1", "BR2")
 
-    #: Banks operating in Afghanistan. pa_AF holds the same banks, in the
+    #: Banks operating in Afghanistan. ps_AF holds the same banks, in the
     #: same order, in Pashto.
     banks = (
         "Da Afghanistan Bank",

@@ -1,7 +1,7 @@
 """Pashto Toolkit — Pashto and Afghan language tooling.
 
 Currently ships :mod:`pashto_toolkit.fake`, a generator of realistic Afghan
-test data in Pashto script (``pa_AF``) and Latin transliteration (``en_AF``).
+test data in Pashto script (``ps_AF``) and Latin transliteration (``en_AF``).
 
     from pashto_toolkit import PashtoFaker
 

@@ -10,7 +10,7 @@ class Provider(AddressProvider):
     """Afghan addresses in Latin transliteration.
 
     Provinces, capitals and districts come from the table shared with
-    ``pa_AF``, so both locales describe the same places. Every address is
+    ``ps_AF``, so both locales describe the same places. Every address is
     one coherent place: the district lies in the province, the postcode is
     an official Afghan Post code of that district, and a named Kabul street
     appears only in Kabul city.
@@ -31,7 +31,7 @@ class Provider(AddressProvider):
 
     building_number_formats = ("%", "%#", "%##")
 
-    #: Words the address uses, which pa_AF writes in Pashto.
+    #: Words the address uses, which ps_AF writes in Pashto.
     district_word = "District"
     province_word = "Province"
     separator = ", "

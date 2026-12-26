@@ -226,7 +226,7 @@ def test_pashto_surnames_are_not_female_given_names():
     An Afghan second name follows the father's or husband's name, so it is
     not a female given name.
     """
-    person = provider_class("person", "pa_AF")
+    person = provider_class("person", "ps_AF")
     surnames = set(person.last_names)
     female_given = {"شکيبا", "نسرين", "زينب", "مريم", "فاطمه", "ليلا", "زهرا",
                     "عایشه", "نرگس", "فرشته", "نجمه", "شيرين"}
@@ -235,7 +235,7 @@ def test_pashto_surnames_are_not_female_given_names():
 
 def test_pashto_surnames_hold_no_place_names_or_common_nouns():
     """Regression: غور and قندهار are places; زوی and فرزند mean son and child."""
-    person = provider_class("person", "pa_AF")
+    person = provider_class("person", "ps_AF")
     surnames = set(person.last_names)
     wrong = {"غور", "قندهار", "زوی", "فرزند"}
     assert not (surnames & wrong), f"not surnames: {sorted(surnames & wrong)}"
@@ -244,7 +244,7 @@ def test_pashto_surnames_hold_no_place_names_or_common_nouns():
 
 
 def test_pashto_surnames_have_no_duplicates():
-    person = provider_class("person", "pa_AF")
+    person = provider_class("person", "ps_AF")
     surnames = list(person.last_names)
     assert len(surnames) == len(set(surnames)), "duplicate surnames skew the distribution"
 
@@ -261,7 +261,7 @@ def test_pashto_data_uses_pashto_letter_forms(provider_type):
                  "گ": "گ Persian gaf, use ګ U+06AB",
                  "ہ": "ہ Urdu heh, use ه U+0647"}
     offenders = []
-    for attr, entries in _tables(provider_type, "pa_AF"):
+    for attr, entries in _tables(provider_type, "ps_AF"):
         for entry in entries:
             for char, why in forbidden.items():
                 if char in entry:
@@ -285,7 +285,7 @@ def test_alef_madda_is_preserved(provider_type):
     folded = {"اباد", "اشپز", "اسماني", "اغلې", "اقچه"}
     offenders = [
         f"{provider_type}.{attr}: {entry!r}"
-        for attr, entries in _tables(provider_type, "pa_AF")
+        for attr, entries in _tables(provider_type, "ps_AF")
         for entry in entries
         if any(word in folded for word in entry.split())
     ]
@@ -311,7 +311,7 @@ def test_the_name_pools_only_overlap_on_unisex_names():
     unexpected = (male & female) - UNISEX_LATIN
     assert not unexpected, f"names in both pools that are not unisex: {sorted(unexpected)}"
 
-    pashto = provider_class("person", "pa_AF")
+    pashto = provider_class("person", "ps_AF")
     male_ps = set(pashto.pashto_male_first_names)
     female_ps = set(pashto.pashto_female_first_names)
     unexpected_ps = (male_ps & female_ps) - UNISEX_PASHTO
@@ -327,7 +327,7 @@ def test_known_womens_names_are_not_in_the_male_pool():
     }
     for locale, male_attrs in (
         ("en_AF", ("pashto_male_first_names",)),
-        ("pa_AF", ("male_first_names",)),
+        ("ps_AF", ("male_first_names",)),
     ):
         person = provider_class("person", locale)
         male = set().union(*(set(getattr(person, attr)) for attr in male_attrs))
@@ -341,8 +341,8 @@ def test_profiles_are_gender_consistent(locale):
     from pashto_toolkit import PashtoFaker
 
     person = provider_class("person", locale)
-    male_attr = "male_first_names" if locale == "pa_AF" else "pashto_male_first_names"
-    female_attr = "female_first_names" if locale == "pa_AF" else "pashto_female_first_names"
+    male_attr = "male_first_names" if locale == "ps_AF" else "pashto_male_first_names"
+    female_attr = "female_first_names" if locale == "ps_AF" else "pashto_female_first_names"
     male = {n.lower() for n in getattr(person, male_attr)}
     female = {n.lower() for n in getattr(person, female_attr)}
 
@@ -366,6 +366,6 @@ def test_pashto_jobs_are_occupations_not_conditions():
     The suffixes -والی, -توب and -تیا form an abstract noun — a state or
     quality — so a word ending in one is not a person's occupation.
     """
-    jobs = provider_class("job", "pa_AF").jobs
+    jobs = provider_class("job", "ps_AF").jobs
     offenders = [job for job in jobs if job.endswith(("والی", "والۍ", "توب", "تیا"))]
     assert not offenders, f"abstract nouns in the job list, not occupations: {offenders}"

@@ -4,7 +4,7 @@ from .. import Provider as LoremProvider
 
 
 class Provider(LoremProvider):
-    """Lorem provider for Afghanistan (``pa_AF``), built from common Pashto words."""
+    """Lorem provider for Afghanistan (``ps_AF``), built from common Pashto words."""
 
     word_list = (
         "سرلیک", "زه", "خپل", "چې", "هغه", "وو",

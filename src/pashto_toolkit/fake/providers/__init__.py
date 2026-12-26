@@ -1,9 +1,10 @@
-"""Afghanistan providers for the ``pa_AF`` and ``en_AF`` locales.
+"""Afghanistan providers for the ``ps_AF`` and ``en_AF`` locales.
 
 Each provider type is a package holding a base ``Provider`` with the generic
 behaviour, and one subpackage per locale carrying the Afghan data.
 """
 
+import warnings
 from importlib import import_module
 from types import ModuleType
 from typing import Dict, List, Tuple, Type
@@ -11,7 +12,7 @@ from typing import Dict, List, Tuple, Type
 from ..core import BaseProvider
 
 #: Locales this package provides.
-LOCALES: Tuple[str, ...] = ("pa_AF", "en_AF")
+LOCALES: Tuple[str, ...] = ("ps_AF", "en_AF")
 
 #: Provider types that carry Afghan data, one subpackage per locale.
 PROVIDER_TYPES: Tuple[str, ...] = (
@@ -51,6 +52,25 @@ GLOBAL_PROVIDER_TYPES: Tuple[str, ...] = (
 ALL_PROVIDER_TYPES: Tuple[str, ...] = PROVIDER_TYPES + GLOBAL_PROVIDER_TYPES
 
 
+#: Old locale names that still work, mapped to their current names.
+#: ``pa`` is the ISO 639-1 code for Punjabi; Pashto is ``ps``. Versions before
+#: the rename called the Pashto-script locale ``pa_AF``.
+LOCALE_ALIASES: Dict[str, str] = {"pa_AF": "ps_AF"}
+
+
+def canonical_locale(locale: str) -> str:
+    """Return the current name of ``locale``, warning if it is an old alias."""
+    if locale in LOCALE_ALIASES:
+        new = LOCALE_ALIASES[locale]
+        warnings.warn(
+            f"Locale {locale!r} is deprecated: 'pa' is the code for Punjabi. Use {new!r}.",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+        return new
+    return locale
+
+
 def _check(provider_type: str, locale: str) -> None:
     if provider_type not in PROVIDER_TYPES:
         raise ValueError(f"Unknown provider type {provider_type!r}. Expected one of {PROVIDER_TYPES}.")
@@ -60,6 +80,7 @@ def _check(provider_type: str, locale: str) -> None:
 
 def provider_module(provider_type: str, locale: str) -> ModuleType:
     """Import the provider module for ``provider_type``/``locale``."""
+    locale = canonical_locale(locale)
     _check(provider_type, locale)
     return import_module(f"{__name__}.{provider_type}.{locale}")
 
@@ -90,8 +111,9 @@ def provider_class(provider_type: str, locale: str) -> Type[BaseProvider]:
     return provider_module(provider_type, locale).Provider
 
 
-def provider_classes(locale: str = "pa_AF") -> Dict[str, Type[BaseProvider]]:
+def provider_classes(locale: str = "ps_AF") -> Dict[str, Type[BaseProvider]]:
     """Every provider class for ``locale``, keyed by provider type."""
+    locale = canonical_locale(locale)
     return {provider_type: provider_class(provider_type, locale) for provider_type in PROVIDER_TYPES}
 
 

@@ -1,7 +1,7 @@
 """Afghan Pashto personal names, each written in both scripts.
 
 One table serves both locales. Every entry is a ``(Latin, Pashto)`` pair, so
-``pa_AF`` can print a name in Pashto script and still build the matching
+``ps_AF`` can print a name in Pashto script and still build the matching
 Latin username and e-mail address for the same person, and ``en_AF`` uses
 exactly the same people.
 

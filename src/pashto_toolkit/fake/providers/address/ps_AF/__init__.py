@@ -1,9 +1,9 @@
 from ..afghanistan import CITY_STREETS, KABUL_STREETS, postcode_tables, streets, tables
 from ..en_AF import Provider as EnAfAddressProvider
 
-_GENERAL = streets("pa_AF")
-_CITY = _GENERAL + streets("pa_AF", CITY_STREETS)
-_KABUL = _CITY + streets("pa_AF", KABUL_STREETS)
+_GENERAL = streets("ps_AF")
+_CITY = _GENERAL + streets("ps_AF", CITY_STREETS)
+_KABUL = _CITY + streets("ps_AF", KABUL_STREETS)
 
 
 class Provider(EnAfAddressProvider):
@@ -14,8 +14,8 @@ class Provider(EnAfAddressProvider):
     the same coherence rules.
     """
 
-    provinces, cities, districts = tables("pa_AF")
-    city_postcodes, district_postcodes = postcode_tables("pa_AF")
+    provinces, cities, districts = tables("ps_AF")
+    city_postcodes, district_postcodes = postcode_tables("ps_AF")
     streets = _GENERAL
     city_streets = _CITY
     kabul_streets = _KABUL

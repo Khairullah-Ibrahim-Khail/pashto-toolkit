@@ -1,6 +1,6 @@
 """Afghanistan's provinces, their capitals and their districts.
 
-One table serves both locales, so ``pa_AF`` and ``en_AF`` describe the same
+One table serves both locales, so ``ps_AF`` and ``en_AF`` describe the same
 districts in the same provinces: each entry carries the transliterated and
 the Pashto name side by side.
 
@@ -11,7 +11,7 @@ province's first district is its centre, which carries the capital's name.
 
 from typing import Dict, List, Tuple
 
-#: (province, capital, districts), every name an (en_AF, pa_AF) pair.
+#: (province, capital, districts), every name an (en_AF, ps_AF) pair.
 Name = Tuple[str, str]
 PROVINCES: Tuple[Tuple[Name, Name, Tuple[Name, ...]], ...] = (
     (("Badakhshan", "بدخشان"), ("Fayzabad", "فیض آباد"), (
@@ -241,7 +241,7 @@ KABUL_STREETS: Tuple[Name, ...] = (
     ("Airport Road", "د هوایي ډګر سړک"),
 )
 
-_INDEX = {"en_AF": 0, "pa_AF": 1}
+_INDEX = {"en_AF": 0, "ps_AF": 1}
 
 
 def streets(locale: str, table: Tuple[Name, ...] = STREETS) -> List[str]:
