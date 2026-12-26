@@ -70,7 +70,7 @@ Side by side:
 | `street_name()` | شهیدانو کوڅه | Martyrs Street |
 | `address()` | ۳۱ دویمه کوڅه، ۱۹۰۵۰۱ شبرغان، جوزجان ولایت | 31 Street 2, 190501 Sheberghan, Jowzjan Province |
 | `bank_name()` | نوی کابل بانک | New Kabul Bank |
-| `job()` | سینګارګر | Glazier |
+| `job()` | د سفر نماینده | Travel Agent |
 | `month_name()` | سلواغه | February |
 | `day_of_week()` | دونۍ | Monday |
 | `color_name()` | آبي بنفش | Blue Violet |

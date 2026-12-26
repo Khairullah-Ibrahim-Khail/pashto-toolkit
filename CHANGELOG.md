@@ -38,6 +38,7 @@ Coherence (each record is now one real person or place):
 - The `pa_AF` username came from a random Latin name, so زرشاله داور got `tasneem.sahil`. Every name is now stored once as a (Latin, Pashto) pair in `person/names.py`, and the username is built from the person's own name in both locales.
 - About 40 women's names (زرشاله, ژالۍ, سحر ګل, مینا…) were in the `pa_AF` men's list; duplicate spellings of one name (زرمنه/زرمینه, لخته/لښته, کشمله/کشماله) were removed; ختور, missing its first letter, is بختور.
 - `profile()` gave a person two different addresses (`residence` and `address`) and could give a dentist a birth date from last year. The residence is now the address, and a person with a job is 18 to 65.
+- Jobs did not match across scripts: one seed gave اوبدونکی (weaver) in `pa_AF` and Firefighter in `en_AF`, and the English list was offset from the Pashto one (رئیس beside President, سلاکار beside Lawyer). Jobs are now one table of (English, Pashto) pairs in `job/jobs.py`, 135 in all, with ولسوال, ولسمشر, لومړی وزیر and سندرغاړی added.
 - Gizab is in Daykundi, as both Afghan Post and the district's own record give it, not Uruzgan.
 - The default serialisation row paired a province with any landline, so Takhar came with Herat's 040; it now uses a mobile number.
 

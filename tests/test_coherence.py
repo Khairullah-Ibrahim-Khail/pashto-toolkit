@@ -161,8 +161,9 @@ def test_a_profile_lives_at_one_address_and_works_at_working_age(locale):
     for _ in range(1000):
         record = fake.profile()
         assert record["residence"] == record["address"], record
-        age = (today - record["birthdate"]).days / 365.25
-        assert 18 <= age < 66, f"{record['job']!r} at age {age:.1f}"
+        born = record["birthdate"]
+        age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        assert 18 <= age <= 65, f"{record['job']!r} at age {age}"
 
 
 @pytest.mark.parametrize("pairs", [MALE_FIRST_NAMES, FEMALE_FIRST_NAMES, FAMILY_NAMES])
@@ -215,3 +216,15 @@ def test_villages_are_standard_pashto_and_lie_in_linked_postcode_areas():
 def test_villages_reach_every_province():
     provinces = {key[0] for key, codes in DISTRICT.items() if any(code in VILLAGES for code in codes)}
     assert len(provinces) == 34, sorted(provinces)
+
+
+def test_job_is_the_same_in_both_scripts():
+    """One seed gives one person: the job must not change with the script."""
+    from pashto_toolkit.fake.providers.job.jobs import JOBS
+
+    english = dict((pashto, latin) for latin, pashto in JOBS)
+    assert len(english) == len(JOBS) == len({latin for latin, _ in JOBS})
+    for seed in range(300):
+        pa = PashtoFaker("pa_AF", seed=seed).profile(fields=["job"])["job"]
+        en = PashtoFaker("en_AF", seed=seed).profile(fields=["job"])["job"]
+        assert english[pa] == en, (seed, pa, en)
