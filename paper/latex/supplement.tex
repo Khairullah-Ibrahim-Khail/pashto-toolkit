@@ -1,0 +1,897 @@
+%% Supplementary material to the SoftwareX paper "Pashto Faker: A Dependency-Free Synthetic Data Generator for the Pashto Language"
+%% Build:  cd paper/latex && xelatex supplement && bibtex supplement && xelatex supplement && xelatex supplement
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,breaklines=true,
+        keywordstyle=\color{blue!60!black},language=Python,showstringspaces=false}
+
+% Pashto through babel under XeLaTeX (babel handles right-to-left runs itself).
+\usepackage[bidi=default,english]{babel}
+\babelprovide[import]{pashto}
+\babelfont[pashto]{rm}[Scale=1.05]{Noto Naskh Arabic}
+\newcommand{\pa}[1]{\foreignlanguage{pashto}{#1}}
+
+% let tall tables share a page with text instead of floating alone
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+\journal{SoftwareX (supplementary material)}
+
+\setlength{\emergencystretch}{2em}
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Supplementary material to ``Pashto Faker: A Dependency-Free Synthetic Data Generator for the Pashto Language''}
+
+\author{Khairullah Ibrahim Khail\corref{cor1}}
+\ead{Ibrahimkhil975@gmail.com}
+\cortext[cor1]{Corresponding author}
+\address{Institute of Management Sciences (IMSciences), Peshawar}
+
+\begin{abstract}
+This document is the full description of Pashto Faker v0.1.0 that accompanies
+the SoftwareX paper of the same title. The paper is kept short; this document
+gives the complete account: how the names, places, postcodes and villages
+were collected and checked, every rule the generator follows, and all fifteen
+experiments (E1--E15) with their results. All numbers come from the
+experiment scripts published with the software.
+\end{abstract}
+
+\begin{keyword}
+Pashto \sep synthetic data \sep test data generation \sep data coherence \sep low-resource languages \sep localization
+\end{keyword}
+
+\end{frontmatter}
+
+%% ------------------------------------------------------------------ 1
+\section{Motivation and significance}
+
+Software that stores personal records has to be tested with data that looks
+like the real thing. Copying production data into test systems is restricted
+by privacy law and exposes real people~\cite{masserini2024anonymizing,tammisto2025synthetic},
+so developers use synthetic records. These come either from statistical
+models fitted to real data~\cite{patki2016sdv,walonoski2018synthea} or from
+\emph{fake-data libraries} that assemble plausible values from curated lists
+and format rules~\cite{faker,mimesis,baudry2024generative}. The second kind
+needs no real data at all, which is why it is the everyday tool for unit
+tests, database seeding and demonstrations, and why random and property-based
+testing tools depend on good value
+generators~\cite{claessen2000quickcheck,maciver2019hypothesis,anand2013orchestrated}.
+
+Such a library is only as useful as its locales: the names, places, postal and
+phone formats, identifiers, currency and calendar of one language and country.
+Pashto is an official language of Afghanistan, yet I could find no
+fake-data library that supports it. I first checked the installed packages
+directly (experiment E1): Faker~40.83.0, a widely used Python generator, ships 111
+locales and Mimesis~23.0.0 ships 48. Neither contains a Pashto (\texttt{ps})
+or Afghan (\texttt{\_AF}) locale, although both contain Persian. A wider
+search (Section~\ref{sec:related}) found none either. In practice, a
+developer in Kabul or Kandahar who builds a Pashto banking, health, education
+or government system has to test it with American or Iranian records. Those
+records cannot reveal the faults that matter most for such a system: right-to-left
+rendering of mixed Pashto and Latin text~\cite{uax9}; the Pashto letters
+(\pa{ټ}, \pa{ړ}, \pa{ښ}, \pa{ږ}, \pa{ځ}, \pa{څ}, \pa{ۍ}) that Arabic- and
+Persian-configured software mishandles; Pashto digits; the zero-width
+non-joiner inside compound names; Afghan phone, postcode and identity
+formats; and the solar calendar with Pashto month names.
+
+The gap is one instance of a wider pattern. Language technology covers a small
+fraction of the world's languages~\cite{joshi2020state}. Pashto has corpora and
+speech data~\cite{mostefa2012pashto,rahman2026pashtocorp}, an NLP
+toolkit~\cite{haq2023nlpashto} and some named-entity data~\cite{pan2017wikiann}.
+Internationalization faults are common even for well-supported
+languages~\cite{escobar2020i18n}. Without Pashto test data, such faults are
+likely to stay hidden until real users run into them.
+
+\paragraph{Related work}\label{sec:related} Synthetic test data comes in two
+families. Statistical generators learn a model from real
+records~\cite{patki2016sdv,walonoski2018synthea}; they need real data to begin
+with, which for many Pashto systems is exactly what is missing or protected.
+Rule-based fake-data libraries~\cite{faker,mimesis} need no real data, and
+recent work uses language models for the same purpose~\cite{baudry2024generative}.
+To check whether a Pashto generator already existed, I searched on
+26~December~2026: the locale lists of Faker, Mimesis, faker-js and
+faker-ruby; five candidate package names on PyPI; GitHub repositories for
+``pashto faker'', ``pashto fake data'', ``afghan faker'' and ``pashto
+synthetic''; and the web. The search log is published with the paper. The
+closest work I found is a task-specific test set that generates synthetic
+households, with names in German, Arabic and Pashto, to test assistants that
+fill in one German form~\cite{yuming2026formdialogues}; it has no Afghan
+addresses, postcodes or identifiers and is not a general-purpose library.
+Synthetic Pashto images for OCR and Persian-only name generators also exist
+but serve other purposes. I therefore describe Pashto Faker as, to my
+knowledge, the first general-purpose fake-data library for Pashto; a search
+of this kind cannot rule out unpublished or unindexed tools.
+
+\paragraph{Coherence} Supporting a language takes more than translated word
+lists. Fake-data libraries usually draw each field of a record
+independently, so one record can combine a street from one city, a postcode
+from another and a province from a third, and a user name unrelated to the
+person's name. Experiment E14 shows that this holds for Faker itself: in its
+\texttt{en\_US} locale only 1.4\% of generated addresses carry a ZIP code
+inside the range Faker's own tables assign to the stated state, and in
+20{,}000 generated profiles the residence never equals the address. Such
+records look plausible field by field but are inconsistent as a whole, so
+they cannot test validation rules that cross fields: that a postcode matches
+its district, that a user name matches its owner, or that an employee is of
+working age. For this reason Pashto Faker treats coherence as a
+requirement: it is built into the generator and measured in the
+evaluation.
+
+\paragraph{Contributions} Pashto Faker started in December 2025 as a Pashto
+locale that I proposed to Faker. I later rebuilt it as a standalone library
+with no dependency on Faker. The paper makes four contributions:
+\begin{enumerate}
+\item to my knowledge, the first general-purpose fake-data library for Pashto,
+with 288 formatters in each of two locales, Pashto script (\texttt{ps\_AF})
+and Latin script with common Afghan English spellings (\texttt{en\_AF}),
+whose Pashto data follow the
+Kabul standard orthography;
+\item a coherent data model: names, jobs and places stored once as
+(Latin, Pashto) pairs, and an address chain from province to district,
+official Afghan Post postcode~\cite{afghanpost2024postcodes} and a real village
+inside that postcode area~\cite{geonames};
+\item correct formats by construction: check digits, numbering plans, the
+Afghan solar calendar and Pashto digits;
+\item an evaluation in fifteen numbered experiments (E1--E15). Fourteen are
+tests against independent validators, official data, the library's own
+tables, two earlier versions of the library, Faker and a headless browser;
+one (E10) is a measured inventory of the library. A single published script
+reproduces every number in this paper.
+\end{enumerate}
+
+%% ------------------------------------------------------------------ 2
+\section{Software description}
+
+\subsection{Software architecture}
+
+The library follows the provider model popularised by Faker, re-implemented
+from scratch on the Python standard library alone (Fig.~\ref{fig:arch}). A
+\texttt{Generator} owns one seeded pseudo-random number generator (Python's
+Mersenne Twister~\cite{matsumoto1998mersenne}) and a set of \emph{providers}.
+Each provider type is a package holding a base class with the behaviour and
+one sub-package per locale. Every public method of a provider becomes a
+\emph{formatter} on the generator, so \texttt{fake.village()} or
+\texttt{fake.afghan\_id()} are plain method calls, and templates such as
+\texttt{"\{\{name\}\}, \{\{city\}\}"} are expanded from formatter names.
+Because every provider draws from the one random stream, a seed reproduces a
+whole run on the same version of the library; a later version that changes a
+data table may give different values for the same seed.
+
+\paragraph{Locale names} \texttt{ps\_AF} combines the ISO 639-1 code for
+Pashto (\texttt{ps}) with the ISO 3166-1 code for Afghanistan, as in
+ICU and glibc. \texttt{en\_AF} is the library's own name for Afghan data
+written in the Latin script: Pashto names and places in their common English
+spellings, with English labels. It is not a claim that the data are English.
+Early development versions called the Pashto locale \texttt{pa\_AF}, but
+\texttt{pa} is the ISO 639-1 code for Punjabi; that name is still accepted,
+with a deprecation warning, so older code keeps working.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig_arch}
+\caption{Architecture. Behaviour lives in base providers. Every name, job and
+place is stored once as a (Latin, Pashto) pair, and each locale reads one
+column, so the two scripts cannot drift apart.}
+\label{fig:arch}
+\end{figure}
+
+There are 25 provider types: 18 that carry Pashto or Afghan data (person,
+address, phone number, identity number, passport, bank, credit card,
+company, job, date and time, currency, colour, barcode, ISBN, geography,
+licence plate, internet, lorem text) and 7 that need no language
+(miscellaneous, Python types, file, user agent, reference data,
+serialisation, whole-person profiles). The package has 5{,}342 lines of
+hand-written Python and two generated data modules (postcodes and villages),
+and its test suite of 385 tests runs in continuous integration on
+Python 3.10--3.14 (inventory E10).
+
+\subsection{Software functionalities}
+
+Table~\ref{tab:formatters} lists the formatters specific to Pashto and
+Afghanistan. The design rests on seven rules.
+
+\paragraph{Kabul standard Pashto} Pashto-script data follow the standard
+orthography of the Academy of Sciences of Afghanistan in
+Kabul~\cite{tegey1996grammar,khan2024orthographic}. Pashto letter forms are
+used throughout (\pa{ک}, \pa{ګ}, \pa{ی}, never Arabic \pa{ك} or Persian
+\pa{گ}), and the \emph{ye} letters follow their grammatical roles: medial
+\pa{ی}; a masculine \emph{-ay} with \pa{ی} (\pa{زلمی}), a feminine \emph{-ay}
+with \pa{ۍ} (\pa{ملالۍ}), a final \emph{-i} with \pa{ي} (\pa{صافي}). Personal
+names are Pashto and Arabic-Islamic names in use among Pashtuns; Persian names
+are excluded, since Persian already has locales. Days are the Pashto names
+(\pa{پیلنۍ} \ldots\ \pa{جمعه}) and months the Pashto solar months
+(\pa{وری} \ldots\ \pa{کب}); the Latin locale uses English Gregorian names.
+
+\paragraph{One table for both scripts} Every personal name, occupation,
+province, district, street, bank and calendar name is stored once as a
+(Latin, Pashto) pair, and each locale reads one column. Given the same seed,
+the two locales produce the same person, with the same job, at the same address, in
+two scripts (Table~\ref{tab:example}). Pashto names have no single standard
+romanization~\cite{bgnpcgn1968pashto}; the pairs fix one common Afghan
+spelling for each name, with sex-specific spellings where one Pashto name is
+given to both sexes. A name that is one word in Latin is one word in Pashto:
+its parts are joined by a zero-width non-joiner where the letters would
+otherwise connect (\pa{امان‌الله}) and written solid where they do not
+(\pa{شیردل}).
+
+\paragraph{Coherent records} An address is built as a chain, never as
+independent fields. A province is chosen; then either its capital, with one
+of the city's official postcodes and a street (named Kabul streets, verified
+in OpenStreetMap~\cite{openstreetmap}, only in Kabul), or one of its
+districts, with that district's official rural postcode and a village that
+lies inside the postcode's area. This follows the Afghan Post address forms
+for urban and rural delivery~\cite{upu2025afghanistan}. Postcodes are the
+six-digit codes in force since 1~October 2024: two digits for the province
+(10--43), two for a city (01--50) or rural district (51--99) and two for the
+delivery zone~\cite{upu2025afghanistan,afghanpost2024postcodes}. 405 of the
+409 districts are linked to their official codes. The 14 links that needed a
+judgement (a spelling variant or a second name of the district) are listed in
+the build script, most with the source that confirms them. In a person's
+\texttt{profile()} the user name and e-mail are
+built from the person's own name, the residence is the address, and anyone
+with a job is between 18 and 65 years old. Fig.~\ref{fig:record} shows the
+whole procedure.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig_record}
+\caption{How \texttt{profile()} builds one record. The person (left) and the
+place (right) are each built as a chain, so the user name follows the name and
+the village or street follows the postcode. Both locales run the same steps
+with the same random draws; only the script of the output differs.}
+\label{fig:record}
+\end{figure}
+
+\paragraph{Real villages} The 17{,}775 villages come from the GeoNames
+gazetteer~\cite{geonames}. Each was placed in an official rural postcode area
+by testing its coordinates against the postcode polygons published by Afghan
+Post. For the Pashto column the library keeps one of the spellings GeoNames
+already records, chosen only if it uses standard Pashto letters and its
+consonants match the Latin name; no village name is invented or respelt.
+
+\paragraph{Correct by construction} Every identifier with a check digit is
+computed, not sampled: Luhn~\cite{luhn1960patent} for identity and card
+numbers; the GS1 algorithm~\cite{gs1genspecs} for EAN-8, EAN-13, UPC-A and
+UPC-E; ISBN-10 and ISBN-13~\cite{iso2108,isbnmanual2017} in Afghanistan's
+registration group 978-9936, hyphenated at its published registrant ranges;
+and ISO/IEC 7064 MOD 97-10~\cite{iso7064} for IBAN check
+digits~\cite{iso13616}. Dates are converted to the solar calendar with
+Borkowski's break-year method~\cite{borkowski1996persian}. Phone numbers use
+the nine-digit national numbering: mobile prefixes 70--79 and the landline
+codes of five cities~\cite{itu2008afghanistan}. Pashto text uses Pashto
+digits (\pa{۰}--\pa{۹}); values that are Latin in real life (e-mail
+addresses, IBANs, card and identity numbers, barcodes) stay in Western digits
+in both locales.
+
+\paragraph{Synthetic, not guaranteed unused} No real person's record is used
+as input, but the output is built to look real: real names, real villages,
+numbers that follow the real numbering plan. A generated name, phone number or
+e-mail address can therefore match a real one by chance. Tests that might send
+messages should use \texttt{safe\_email()} or
+\texttt{profile(safe\_mail=True)}, which use only the domains reserved for
+documentation and testing, \texttt{example.com}, \texttt{.net} and
+\texttt{.org}~\cite{rfc2606}. Only these reserved example domains are
+intended for non-deliverable test addresses; generated names, phone numbers
+and other identifiers may still coincide with real-world values.
+
+\paragraph{Honest geography} \texttt{local\_latlng()} samples points uniformly
+inside a 147-vertex outline, simplified with the Douglas--Peucker
+algorithm~\cite{douglas1973reduction} from Natural Earth's public-domain
+1:50m admin-0 data~\cite{naturalearth}, at least 7\,km from its edge. The
+more detailed 1:10m outline~\cite{naturalearth10m} is not used by the library;
+it serves only as the independent reference in experiment E5. Natural Earth draws
+lines of de facto administration; in the east and south that line is the
+Durand Line (in Pashto \pa{فرضي کرښه}, ``the imaginary line''), which
+Afghanistan has never recognised. The outline only keeps generated points
+inside the administered area and makes no claim about where the country ends.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Formatters specific to Pashto and Afghanistan (all available in both locales).}
+\label{tab:formatters}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Formatter & Output\\
+\midrule
+\texttt{name()}, \texttt{profile()} & paired Pashto/Latin names by sex; records whose name, sex, user name, e-mail, address and age agree; \texttt{safe\_mail=True} for reserved test domains\\
+\texttt{address()}, \texttt{village()} & province $\rightarrow$ district $\rightarrow$ official six-digit postcode $\rightarrow$ village or street\\
+\texttt{province()}, \texttt{district()} & 34 provinces and 409 districts\\
+\texttt{phone\_number()}, \texttt{mobile\_number()}, \texttt{e164()} & nine-digit national numbers, mobile 70--79, five landline area codes\\
+\texttt{afghan\_id()} & 13-digit synthetic identity number with a Luhn check digit; not the official Tazkira scheme (Section~\ref{sec:limits})\\
+\texttt{passport\_full()} & P- or O-series number, issue and expiry 5 or 10 years apart\\
+\texttt{bank\_name()}, \texttt{iban()}, \texttt{swift()} & eleven operating banks; MOD 97-10 IBAN check digits; BIC in the standard structure (no check digit)\\
+\texttt{month\_name()}, \texttt{day\_of\_week()} & Pashto solar months and Pashto days (\texttt{ps\_AF}); English Gregorian (\texttt{en\_AF})\\
+\texttt{job()} & 135 paired occupations\\
+\texttt{isbn13()}, \texttt{ean13()}, \texttt{upc\_e()} & ISBN group 978-9936; GS1 check digits\\
+\texttt{pricetag()} & afghani amounts, \pa{؋} in Pashto and \texttt{AFN} in Latin\\
+\texttt{local\_latlng()} & a point inside the administered area\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Data collection, curation, and linguistic validation}\label{sec:curation}
+
+\paragraph{Sources} The personal names (374 male, 237 female, 128 family
+names) and the 135 occupations are my own compilation. I started from the
+lists of my earlier Faker contribution; none of them is drawn from a census or
+any register of real people. Provinces, capitals and the 409 districts follow
+a compiled district list~\cite{wiki_districts_af}, a secondary source,
+cross-checked against the Afghan Post postcode data, which moved one district
+(Gizab) from Uruzgan to Daykundi. I also compared them with the official
+administrative boundary dataset (COD-AB) that OCHA publishes from the
+Afghanistan Geodesy and Cartography Head Office~\cite{ocha2026codab}. Its
+current version has 34 provinces and 457 districts; 383 of the library's 409
+districts match a COD-AB district name in the same province by spelling
+(similarity $\geq 0.8$). I checked the other 26 by hand
+(\texttt{paper/\allowbreak experiments/\allowbreak district\_reconciliation.csv}):
+four have the identical Pashto spelling in COD-AB, five are Latin spelling
+variants of the same name, three form part of a combined COD-AB unit in
+Khost, six have an alternative name documented in their Wikipedia articles
+(for example Maimay as Darwaz), two are placed in another province by COD-AB
+(Gizab, Khulm), and six remain unresolved: Baghlan-e Jadid, Chaghcharan,
+Shahid-e Hassas, Khenj, Khogyani (Ghazni) and Kakar. Postcodes and their areas come from Afghan
+Post~\cite{afghanpost2024postcodes}, villages from GeoNames~\cite{geonames},
+and the named Kabul streets from OpenStreetMap~\cite{openstreetmap}.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/fig_pipeline}
+\caption{From sources to shipped tables and their evaluation. Counts are
+those of v0.1.0 and are reproduced by \texttt{paper/experiments/geo\_processing.py}
+and experiment E10. Orange: sources; green: build steps and checks; blue:
+tables shipped with the library.}
+\label{fig:pipeline}
+\end{figure}
+
+Fig.~\ref{fig:pipeline} summarises how each source becomes a table in the
+library and how the tables are then evaluated.
+
+\paragraph{Spellings and pairs} Each name and occupation was paired by hand
+with one Latin spelling. Pashto names have no single standard
+romanization~\cite{bgnpcgn1968pashto}, so the Latin column records a common
+Afghan English spelling, not a transliteration scheme. Duplicate spellings of
+one name (for example \pa{زرمنه} and \pa{زرمینه}) were reduced to one, so that
+no name is drawn more often than another. A name that is given to both sexes
+is listed in both pools, with a Latin spelling per sex where usage differs
+(\pa{لمر}: Lmar for men, Lamar for women). Every other name belongs to one
+sex, which I assigned from Pashto naming practice. Persian names are
+excluded.
+
+\paragraph{Places and villages} The 34 districts that hold a provincial
+capital take the capital's city postcodes. Of the other 375 districts, 357
+matched an Afghan Post district name automatically and 14 were linked by hand
+where the two sources use a different spelling or another name for the same
+district; each
+link is listed in the build script (\texttt{tools/build\_postcodes.py}), most
+with the source that confirms it, and one close automatic match (Suri in
+Zabul) was rejected because no source confirmed it. Four districts remain
+unlinked. For the villages, the build script
+(\texttt{tools/build\_villages.py}) takes the GeoNames populated places, keeps
+only spellings already recorded in GeoNames that use standard Pashto letters
+and whose consonants match the Latin name (similarity $\geq 0.7$), and places
+each village in the rural postcode polygon that contains its coordinates.
+Of 75{,}843 GeoNames entries for Afghanistan, 32{,}574 are populated places
+and 30{,}639 of these carry an ordinary village code; 30{,}099 have a plain
+Latin name, 22{,}511 also have a standard Pashto spelling, and in 22{,}392 the
+consonants match. 18{,}810 of these lie inside a linked rural postcode area
+and 3{,}582 do not and are left out; removing names repeated within one area
+leaves the 17{,}775 villages shipped. The counts are produced by
+\texttt{paper/experiments/geo\_processing.py} from the GeoNames file used for
+the build; GeoNames is updated continually, so a later download may give
+slightly different counts. Village names keep
+the recorded spelling, which for some villages is a Dari form.
+
+\paragraph{What was validated, and how} It helps to keep several levels of
+validation apart.
+\emph{Unicode validation} checks that every character is a valid code point
+in the expected block. \emph{Script validation} checks that Pashto text uses
+Pashto letter forms and not their Arabic, Persian or Urdu look-alikes
+(\pa{ک} not \pa{ك}, \pa{ګ} not \pa{گ}). \emph{Orthographic consistency} checks
+rules of the Kabul standard: medial \pa{ی} and final \pa{ي}, the feminine
+\pa{ۍ}, \pa{آ} kept distinct from \pa{ا}, and a zero-width non-joiner only
+where two parts of one word would otherwise join. Three further levels
+need a speaker's judgement: \emph{vocabulary correctness} (the right word,
+correctly spelled, for its meaning), \emph{grammatical correctness} (for
+example the gender form of an occupation) and \emph{natural usage} (whether a
+name or term is used in this way by Pashto speakers). The library's tests
+enforce script and orthographic rules on every Pashto data table, and
+experiment E6 checks the generated output for script errors. Unicode validity
+(NFC form, no control characters other than the non-joiner, no Arabic
+presentation forms) is checked by a test added after v0.1.0, which the v0.1.0
+data pass unchanged. The three speaker-dependent levels cannot be tested
+automatically; they rest on my own curation. No other speakers and no
+linguists have reviewed the data, and the absence of forbidden characters shows that the spelling rules are
+followed, not that every word is correct. Table~\ref{tab:letters} gives
+examples of each level.
+
+\begin{table}[tbp]
+\centering\small
+\caption{What the automatic checks accept and reject, and what they cannot decide.}
+\label{tab:letters}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Check & Accepted & Rejected or not decidable\\
+\midrule
+Letter form & Pashto \pa{ک} (U+06A9), \pa{ګ} (U+06AB) & Arabic \pa{ك} (U+0643), Persian \pa{گ} (U+06AF)\\
+Ye letters & medial and masculine \pa{ی} (\pa{زلمی}), feminine \pa{ۍ} (\pa{ملالۍ}), final \pa{ي} (\pa{صافي}) & Arabic \pa{ى} (U+0649); \pa{ي} inside a word\\
+He & \pa{ه} (U+0647) & Urdu \pa{ہ} (U+06C1)\\
+Zero-width non-joiner & one word whose parts would join: \pa{امان‌الله} & ZWNJ after a non-joining letter: written solid, \pa{شیردل}\\
+Variant spellings & one spelling kept: \pa{زرمینه} & the second spelling, \pa{زرمنه}, removed by hand, not by a rule\\
+Not decidable & & whether a word is right: the masculine \pa{سندرغاړی} for a woman; whether a name is used for both sexes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ------------------------------------------------------------------ 3
+\section{Illustrative examples}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+from pashto_toolkit import PashtoFaker
+
+fake = PashtoFaker("ps_AF", seed=11)      # Pashto script, reproducible
+fake.profile(fields=["name", "sex", "birthdate", "job", "address", "mail"],
+             safe_mail=True)
+fake.mobile_number(); fake.village()
+
+PashtoFaker("en_AF", seed=11).profile(...)  # the same person in Latin script
+\end{lstlisting}
+\end{minipage}
+
+Table~\ref{tab:example} shows the records these calls return with this
+version of the library, on any machine. The two columns are one person: the
+same name, sex, birth date, occupation, address and e-mail address. The
+address is an urban one in the Afghan Post form: house 31 on Street~2, in
+Sheberghan, the capital of Jowzjan, with 190501, one of Sheberghan's official
+postcodes. A rural address names a village instead, such as Chokwa
+(\pa{چوکوا}), 305701, Karukh District, Herat Province. The e-mail address
+uses a domain reserved for testing. The Pashto record mixes right-to-left
+text, Pashto digits, a zero-width non-joiner (in \pa{لال‌زاري}) and a Latin
+e-mail address, the input that exercises bidirectional
+rendering~\cite{uax9}. The serialisation formatters write such records as
+CSV, JSON, XML or fixed-width files for seeding databases.
+
+\begin{table}[tbp]
+\centering\small
+\caption{One person in both locales (seed 11, \texttt{safe\_mail=True}).}
+\label{tab:example}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Field & \texttt{ps\_AF} & \texttt{en\_AF}\\
+\midrule
+name & \pa{لال‌زاري وردګي} & Lalzari Wardaki\\
+sex & F & F\\
+birthdate & 2002-08-11 & 2002-08-11\\
+job & \pa{سندرغاړی} & Singer\\
+address & \pa{۳۱ دویمه کوڅه، ۱۹۰۵۰۱ شبرغان، جوزجان ولایت} & 31 Street 2, 190501 Sheberghan, Jowzjan Province\\
+mail & lalzari.wardaki463@example.org & lalzari.wardaki463@example.org\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ------------------------------------------------------------------ evaluation
+\section{Evaluation}\label{sec:eval}
+
+A generator is only useful if its output is valid and coherent, so wherever
+possible I checked it with tools and data that share no code with it. All
+experiments are in \texttt{paper/experiments/run\_all.py}; they use fixed
+seeds and write every number below, with the versions of all tools used, to
+\texttt{results.json} (Pashto Faker 0.1.0, run at commit \texttt{871f7ac}, whose library code differs
+from the v0.1.0 release only in two docstrings;
+Python~3.14.8, Linux x86-64; 100{,}000 samples per check and per locale
+unless stated). The library is not modified by any experiment.
+Table~\ref{tab:experiments} lists all fifteen.
+
+\begin{table}[tbp]
+\centering\small
+\caption{The experiments. E10 is a measured inventory, not a test.}
+\label{tab:experiments}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & Question & Reference used\\
+\midrule
+E1 & Do existing libraries have a Pashto or Afghan locale? & installed Faker and Mimesis\\
+E2 & Are check digits and identifier formats valid? & python-stdnum\\
+E3 & Do phone numbers fit the Afghan numbering plan? & libphonenumber\\
+E4 & Is the solar-calendar conversion right? & jdatetime, every day 1900--2100\\
+E5 & Do coordinates fall inside Afghanistan's outline? & Natural Earth 1:10m\\
+E6 & Is Pashto output free of foreign letter forms? & character list\\
+E7 & Does a seed reproduce a run across processes? & SHA-256 digests\\
+E8 & Does a profile's given name match its sex? & the library's name tables\\
+E9 & How fast is it, compared with Faker? & Faker \texttt{en\_US}, \texttt{fa\_IR}\\
+E10 & How large are the library and its data? & inventory\\
+E11 & Are whole records coherent (also across three versions)? & Afghan Post file; name tables\\
+E12 & Do identifier and phone-number validity checks pass across three versions? & git history\\
+E13 & How much of the country do the data reach? & Afghan Post, GeoNames\\
+E14 & Are Faker's default records coherent? & Faker's own tables\\
+E15 & Are records read back unchanged from a right-to-left form? & headless Chrome 157\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Validity against independent validators}
+
+Table~\ref{tab:validity} gives the results of E1--E8. Every value passed, in
+both locales. What ``passed'' means differs by type, and the claims are no
+wider than the checks. \emph{Check-digit validation} recomputes a digit from
+the others: Luhn, GS1, ISBN and MOD 97-10. \emph{Format validation} checks
+length, character classes and structure: the BIC, which has no check digit,
+and the ISBN hyphenation against the registrant ranges. For phone numbers,
+Google's libphonenumber confirms that a number has a valid
+length and prefix for the Afghan numbering plan and classifies it as mobile or
+fixed line; it cannot know whether a number is assigned to a subscriber, so a
+valid generated number may or may not be in use. Afghanistan has no entry in
+the SWIFT IBAN registry~\cite{swiftibanregistry}, so for IBANs only the MOD
+97-10 check digits can be verified, not a national format. The identity-number
+check digit is the library's own convention (Section~\ref{sec:limits}): E2
+confirms that it is computed correctly, not that the numbers are official
+Tazkira numbers. E6 is a script check (Section~\ref{sec:curation}), and E8 uses
+the library's own name tables, so it shows internal consistency, not that
+each name's sex is linguistically right.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Validity of generated values (each locale; the results of the two locales are identical).}
+\label{tab:validity}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Experiment & Check (tool) & Result\\
+\midrule
+E1 coverage & Pashto or Afghan locales in Faker 40.83.0 (111 locales) and Mimesis 23.0.0 (48) & 0 and 0\\
+E2 check digits & 10 types: identity and card numbers (Luhn), EAN-13, EAN-8, UPC-A, UPC-E, ISBN-13, ISBN-10, SBN, IBAN (MOD 97-10) (python-stdnum 2.2) & 100\% of 1.0M\\
+E2 formats & BIC structure; ISBN-13 hyphenation at the registrant ranges (python-stdnum) & 100\% of 200k\\
+E3 phone numbers & \texttt{phone\_number}, \texttt{mobile\_number}, \texttt{e164}, \texttt{msisdn}: valid length and prefix (libphonenumber 9.0.46) & 100\% of 400k\\
+ & \texttt{mobile\_number} classified as mobile & 100\%\\
+E4 calendar & every day 1900-01-01 to 2100-12-31 against jdatetime 6.1.1 & 73{,}414/73{,}414\\
+E5 coordinates & inside Natural Earth 1:10m outline~\cite{naturalearth10m} (1{,}530 vertices, not used by the library) & 20{,}000/20{,}000\\
+E6 script & 18 Pashto-script fields, 360k samples, 3.98M characters: Arabic \pa{ك}, Persian \pa{گ} and \pa{ى}, Urdu \pa{ہ}, Latin letters & 0 hits\\
+E7 reproducibility & SHA-256 of all deterministic formatters in 4 processes with different \texttt{PYTHONHASHSEED} & 1 digest\\
+E8 consistency & profiles whose given name is in the other sex's list (20{,}000 per locale) & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Inventory (E10)} E10 measures the library instead of testing it,
+so that the counts in this paper have a source: 288 formatters per
+locale, 5{,}342 lines of hand-written Python (23{,}558 including the two
+generated data modules), 385 tests, no runtime dependencies, 34
+provinces, 409 districts, 374 male, 237 female and 128
+family names, 135 occupations, 139 colour names and eleven
+banks.
+
+\subsection{Coherence, and what it took}
+
+Experiment E11 checks 20{,}000 records against eight rules
+(Fig.~\ref{fig:versions}b). The references are not equally independent, so
+each rule is reported together with the reference it uses. Two rules read the Afghan Post file
+directly, with no part of the generator: the postcode is an official code,
+and it lies in the address's province. One rule uses the district link table
+of Section~\ref{sec:curation}, so it confirms that the generator follows its
+own documented links. Two rules use the library's own name tables (the
+username comes from the person's name; the given name matches the sex), so
+they show internal consistency. The last two use only the record itself:
+residence equals address, and a person with a job is 18 to 65 years old by
+calendar age. A list of full Kabul street names, including the names earlier
+versions used, checks that named Kabul streets appear only in Kabul. E12 is a
+validity test only: it runs the twelve check-digit, format and phone-number
+checks of E2--E3 on 20{,}000 records. E11 and E12 were both run on
+three versions of the library, recovered from its git history: the version
+before the independent audit, the version after it, and the current one.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/versions.pdf}
+\caption{Validity (E12, a) and coherence (E11, b) of 20{,}000 records in three
+versions of the library: before the audit (commit \texttt{63d0c79}), after the
+audit but before the coherence work (\texttt{bc722e2}), and the current
+version. Each dot is the share of records that pass.}
+\label{fig:versions}
+\end{figure}
+
+The figure shows why independent validators matter. Before the audit no UPC-A
+code and no ISBN in the Afghan group was valid, 23\% of phone numbers and 61\%
+of E.164 numbers were invalid, and UPC-E failed 43\% of the time. The audit
+fixed all of them, yet left the records incoherent: no postcode was an
+official code, a user name never came from the person's own name, residence
+and address were never one place, only 41\% of people with a job were
+of working age, and named Kabul streets appeared outside Kabul in 34--41\%
+of records. The sex rule was already nearly met (98.8--99.0\%). Validity is a
+property of single values; coherence is a property of whole records, and it
+needs its own tests. In the current version every rule holds for every record,
+and each rule is also a regression test in the library's test suite.
+
+\subsection{Comparison with Faker}
+
+Experiment E14 asks the same questions of Faker~40.83.0, judged by Faker's own
+data (Table~\ref{tab:compare}). The comparison is between \emph{default}
+outputs: Faker draws each field independently by design, and it offers
+coordinated methods, such as \texttt{zipcode\_in\_state()}, that a developer
+can call deliberately. Its \texttt{en\_US} provider holds a table of the ZIP
+code range of each state, yet only 1.4\% of the addresses that
+\texttt{address()} returns carry a ZIP code inside the stated state's range.
+In 20{,}000 profiles from \texttt{en\_US} and from \texttt{fa\_IR} the
+residence is never the address, and the user name comes from the person's
+own name in 0.8\% and 0\% of profiles. These results are not
+defects in Faker; they show that coherence is not a default of the general
+tools that Pashto developers would otherwise use, and that Pashto Faker makes
+it the default. The comparison does not cover a coordinated Faker set-up
+built by hand, which could reach the same consistency for the rules it
+implements.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Record coherence by default: Pashto Faker against Faker 40.83.0 (20{,}000 records each; E11 and E14).}
+\label{tab:compare}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+Rule & Pashto Faker & Faker \texttt{en\_US} & Faker \texttt{fa\_IR}\\
+\midrule
+Postcode belongs to the stated region & 100\% & 1.4\% & --\\
+Residence and address are one place & 100\% & 0\% & 0\%\\
+User name built from the person's own name & 100\% & 0.8\% & 0\%\\
+Pashto locale available & yes & no & no\\
+Runtime dependencies & none & none & none\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Coverage}
+
+Experiment E13 measures how much of the country the data reach. All 34
+provinces and 409 districts are present; 405 districts carry their official
+postcodes (1{,}354 codes in all); and 17{,}775 villages fill 372 of the 377
+rural postcode areas, in every province (Figs.~\ref{fig:map}
+and~\ref{fig:coverage}). The three counts of the Afghan Post data differ for
+reasons the file and the build script show. The file has 1{,}408 features, one
+per postcode, with no code repeated: 977 city codes, 430 rural codes and one
+city code that also names a rural district (171102), which the build script
+skips. Eight Kabul features have no province and are assigned to Kabul by
+their prefix. The library keeps all 977 city codes and the 377 rural codes
+whose district is one of its 371 linked non-capital districts, 1{,}354 in
+all; each rural code is one rural postcode area, hence 377 areas. The other
+53 rural codes belong to official rural districts that are not linked to a
+library district. The number of villages per area follows the density
+of GeoNames itself, which is highest in the central highlands and the south;
+it is not a measure of population.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/map.pdf}
+\caption{Villages per official rural postcode area (17{,}775 villages in 372
+of 377 areas). Grey: city postcode areas, and rural areas with no village.
+Postcode polygons from Afghan Post~\cite{afghanpost2024postcodes}.}
+\label{fig:map}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/coverage.pdf}
+\caption{Villages per province, with the number of districts that carry an
+official postcode out of all districts (E13).}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{Rendering in a right-to-left form}
+
+Experiment E15 tests the use the library is built for. It fills one HTML form
+per record with 500 generated \texttt{ps\_AF} records (name, occupation,
+address, mobile number and e-mail address at a reserved domain), renders the
+forms in headless Google Chrome 157, and reads the result back from the page. Every
+form is right-to-left; each input uses \texttt{dir="auto"}, so the browser
+chooses each field's direction from its content. 43 of the records
+contain a zero-width non-joiner and all 500 contain Pashto digits.
+All 500 records read back unchanged, character for character. The
+browser set every name, occupation and address field right-to-left and every
+phone and e-mail field left-to-right. The longest address had 56
+characters, and 43 of the 500 addresses (8.6\%) did
+not fit a 300-pixel field, which is the kind of finding a layout test should
+produce (Fig.~\ref{fig:form}). E15 checks storage, direction and width; it
+does not judge visual quality, which the figure shows for one record, and
+as a single-browser test it does not establish compatibility across browsers,
+operating systems, fonts or devices (Section~\ref{sec:limits}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/form.png}
+\caption{One generated \texttt{ps\_AF} record (no.~146 of the 500) in a right-to-left HTML form,
+rendered by headless Chrome (E15). Pashto fields run right-to-left; the phone
+number and the e-mail address, at a reserved test domain, run left-to-right.}
+\label{fig:form}
+\end{figure}
+
+\subsection{Performance}
+
+Fig.~\ref{fig:perf} compares throughput with Faker (E9). Each formatter was
+called 20{,}000 times once to warm up, then five times more; the figure shows
+the median of the five timed runs, as calls per second, on one machine
+(Intel Core i7-7700HQ at 2.80\,GHz, 23\,GB RAM, Linux, Python~3.14.8). On it, Pashto Faker
+was 2.1--3.7 times faster for names and 4.4--7.0 times faster for
+addresses, and started in 0.027\,s against Faker's 0.118\,s. The village
+table is read on the first call to \texttt{address()} or \texttt{village()},
+not at import. Throughput varies between runs (an earlier run on the same
+machine gave 2.8--3.9 for names) and depends on the hardware and the
+benchmark conditions, and the comparison favours a library with fewer, specialised
+locales; it shows that coherence and independence from Faker do not slow the
+library down, not that one library is faster in general.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/performance.pdf}
+\caption{Calls per second: median of five timed runs of 20{,}000 calls after a
+warm-up run, on one core of one laptop (hardware dependent).}
+\label{fig:perf}
+\end{figure}
+
+%% ------------------------------------------------------------------ 4
+\section{Impact}
+
+Pashto Faker lets developers test software for Pashto speakers with data in
+their own language, script and formats. It serves four groups.
+\emph{Developers} of information systems for banking, mobile money, health,
+education and public services can seed databases and write tests with records
+generated without any real person's data as input. This can reduce or avoid
+the need to copy production data in suitable development and testing
+workflows~\cite{masserini2024anonymizing}; because the records are
+coherent, cross-field validation rules can be tested too. Since the values
+look real, an occasional match with a real name or number is possible, and
+tests that send messages should use the reserved example domains.
+\emph{Interface and localization testers} get right-to-left Pashto mixed with
+Latin identifiers, Pashto digits and zero-width non-joiners, the input that
+exposes bidirectional-layout and font faults~\cite{uax9,escobar2020i18n};
+in E15, a headless-browser test of this kind found that about one address in
+twelve overflows a 300-pixel field.
+\emph{Pashto NLP researchers} get a reproducible source of Pashto names,
+places, villages and occupations in a consistent orthography, for example for
+stress-testing tokenizers, normalizers and stemmers~\cite{ibrahimkhail2026stemmer}
+or for template-based data augmentation~\cite{feng2021survey}; generated names
+do not reflect real frequencies, so such use should be evaluated case by case.
+\emph{Teachers} of programming and databases can use examples their students
+recognise.
+
+Pashto Faker is published in the \texttt{pashto-toolkit} repository, which
+will also host my other Pashto language tools, beginning with the rule-based stemmer~\cite{ibrahimkhail2026stemmer},
+as separate components of one package. Each tool lives in its own
+sub-package, so adding one does not change Pashto Faker's interface, and the
+test suite checks that interface on every change; the deprecated
+\texttt{pa\_AF} name shows how renamed parts stay usable.
+
+The library is built to grow. Adding a provider or a locale means adding data;
+the contribution rules, including the orthography, the Pashto-only name policy
+and the coherence rules, are documented and enforced by tests.
+
+%% ------------------------------------------------------------------ limitations
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Identity number.} The electronic Tazkira, issued since 2018,
+shows an ID number on both sides of the card~\cite{landinfo2019tazkera}; its
+length of 13 digits is reported only in a secondary source~\cite{wiki_tazkira},
+and no public specification of its structure or of a check digit was found. The library generates 13 digits whose last is a Luhn
+check digit, grouped 4-3-3-3. The check digit lets tests detect mistyped
+numbers but is the library's convention, not the official scheme.
+
+\item \textbf{Districts and villages.} Four districts have no postcode in the
+Afghan Post data that could be linked with confidence, and two linked districts
+have no village in GeoNames; their addresses fall back to a street.
+Village names keep the spelling GeoNames records, which for some villages is
+a Dari form; these are the names in use and are not changed.
+The district list itself comes from a secondary source; six of its districts
+could not be reconciled with the official COD-AB dataset, and two are placed
+in a different province there (Section~\ref{sec:curation}).
+\item \textbf{Streets.} Named streets are limited to nine Kabul streets verified
+in OpenStreetMap; other city addresses use generic street names.
+\item \textbf{Phone numbers.} A landline number's area code is not tied to the
+address's city; records that need both use a mobile number.
+\item \textbf{Illustrative formats.} Licence-plate province codes are
+illustrative, and Afghanistan has not adopted IBAN; generated IBANs are test
+data with correct check digits only.
+\item \textbf{Name data.} Name pools are curated, not sampled from a census, so
+frequencies are uniform; Latin spellings are common Afghan English spellings
+rather than a formal romanization.
+\item \textbf{Linguistic review.} I compiled and checked all Pashto data
+myself; no other speakers or linguists have reviewed them. The
+automatic checks (Section~\ref{sec:curation}) cover Unicode, letter forms and
+spelling rules, not vocabulary, grammar or natural usage. Occupations are given in their base
+form, which in Pashto is grammatically masculine, also for women
+(\pa{سندرغاړی} rather than \pa{سندرغاړې}).
+\item \textbf{Internal references.} Two of the eight coherence rules (E11)
+and the sex check (E8) are judged against the library's own name tables, so
+they show internal consistency only.
+\item \textbf{Novelty search.} The claim that no general-purpose Pashto
+fake-data library existed rests on a documented search of four libraries,
+PyPI, GitHub and the web on one day; it cannot rule out unpublished tools.
+\item \textbf{Synthetic, not unused.} Only the reserved example domains are
+intended for non-deliverable test addresses. Generated names, phone numbers,
+addresses and other identifiers may still coincide with real-world values.
+\item \textbf{Browser test.} E15 used one browser, headless Google
+Chrome~157 on Linux, with one form layout and one font (Noto Naskh
+Arabic). It shows that the records are stored and read back unchanged and that
+the browser chooses the expected text direction; it does not establish
+compatibility across other browsers, operating systems, fonts, screen sizes
+or devices.
+\end{itemize}
+
+%% ------------------------------------------------------------------ 5
+\section{Conclusions}
+
+Pashto Faker is, to my knowledge, the first general-purpose fake-data library
+for the Pashto language. It produces Pashto-script and Latin records whose
+Pashto data follow the Kabul standard orthography, needs nothing beyond the
+Python standard library, and reproduces a run from a seed. Its records are
+coherent by construction: its addresses follow a linked geographic
+structure, connecting provinces and districts to official postcodes and,
+where available, villages or streets, and every person is one person in both
+scripts. Independent validators accepted all tested check digits, identifier
+formats (for the identity number, the library's own convention), phone
+numbers, calendar dates and coordinates; all eight
+coherence rules held for every one of 20{,}000 records, where earlier versions
+of the library and Faker's default output do not; in a headless Chrome test,
+500 generated records were read back unchanged from a right-to-left form; and
+the published experiment script lets anyone repeat the evaluation. These
+results concern formats, internal consistency and one browser set-up; they do
+not show that every Pashto word is correct or that a generated value is
+unused in the real world. Future work should add review of the
+vocabulary by other Pashto speakers, frequency-weighted names, more verified
+streets, feminine forms of occupations, and the official identity-number
+structure if it is published.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Khairullah Ibrahim Khail:} sole author. Conceptualization,
+methodology, software, data curation, validation, formal analysis,
+investigation, visualization, writing -- original draft, writing -- review
+and editing. The work received no supervision and no specific funding.
+
+\section*{Declaration of competing interest}
+The author declares no competing financial interests or personal relationships
+that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+During the preparation of this work the author used Claude (Anthropic) to
+audit the code, implement corrections, write the experiment and data-processing
+scripts, run the experiments, prepare figures, and help draft and revise the
+manuscript text. The author reviewed and edited all content and takes full
+responsibility for the software, the results, their interpretation and the
+manuscript.
+
+\section*{Data availability}
+{\sloppy
+Pashto Faker, its data, the experiment scripts, their results
+(\texttt{paper/\allowbreak experiments/\allowbreak results.json}, which
+records the tool versions and the machine) and the novelty-search log are
+available at \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit}.
+To repeat the evaluation, install the packages in
+\texttt{paper/\allowbreak experiments/\allowbreak requirements.txt} and run
+\texttt{python paper/\allowbreak experiments/\allowbreak run\_all.py}; the
+counts of the geographic processing come from
+\texttt{geo\_processing.py} in the same folder, and the district comparison is in
+\texttt{district\_reconciliation.csv}. The reference data (Natural
+Earth, Afghan Post, GeoNames, COD-AB) are downloaded by the scripts; GeoNames
+and COD-AB are updated over time, so later downloads may give slightly
+different counts. The village names are from GeoNames (CC BY 4.0) and the
+postcode areas from Afghan Post. The exact version described here, v0.1.0, is
+archived at Zenodo with the DOI
+\href{https://doi.org/10.5281/zenodo.25658401}{10.5281/zenodo.25658401}~\cite{pashtofaker2026zenodo}.
+\par}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{../references}
+
+\end{document}
