@@ -1,0 +1,396 @@
+"""Reproduce every number reported in the paper.
+
+Each claim is checked by a tool that is independent of pashto-toolkit:
+python-stdnum (check digits), Google's libphonenumber (phone numbers),
+jdatetime (solar calendar), Natural Earth's detailed 1:10m outline of
+Afghanistan (coordinates), and the installed Faker and Mimesis packages (locale coverage).
+
+    pip install -r paper/experiments/requirements.txt
+    python paper/experiments/run_all.py            # writes results.json, results.md
+
+Seeds are fixed, so every count except the timings repeats exactly.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.metadata as md
+import json
+import os
+import platform
+import random
+import statistics
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import date, timedelta
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+N = int(os.environ.get("N_SAMPLES", "100000"))
+SEED = 2026
+RESULTS: dict = {"meta": {}, "experiments": {}}
+
+
+def record(name, **values):
+    RESULTS["experiments"][name] = values
+    print(f"[{name}] " + ", ".join(f"{k}={v}" for k, v in values.items() if not isinstance(v, (list, dict))))
+
+
+# --------------------------------------------------------------------------- E1
+def e1_locale_coverage():
+    """No existing general-purpose fake-data library ships Pashto or Afghanistan."""
+    import faker.config
+    from mimesis.enums import Locale
+
+    def pashto_or_af(codes):
+        out = []
+        for code in codes:
+            c = code.lower().replace("-", "_")
+            if c.split("_")[0] in ("ps", "pus", "pbu", "pbt") or c.endswith("_af"):
+                out.append(code)
+        return out
+
+    faker_codes = list(faker.config.AVAILABLE_LOCALES)
+    mimesis_codes = [loc.value for loc in Locale]
+    record(
+        "E1_locale_coverage",
+        faker_version=md.version("faker"), faker_locales=len(faker_codes),
+        faker_pashto_or_af=pashto_or_af(faker_codes),
+        faker_has_persian=[c for c in faker_codes if c.startswith("fa")],
+        mimesis_version=md.version("mimesis"), mimesis_locales=len(mimesis_codes),
+        mimesis_pashto_or_af=pashto_or_af(mimesis_codes),
+        mimesis_has_persian=[c for c in mimesis_codes if c.startswith("fa")],
+    )
+
+
+# --------------------------------------------------------------------------- E2
+def upc_e_to_upc_a(upc_e: str) -> str:
+    """GS1 zero-suppression expansion, written here independently of the library."""
+    ns, d, check = upc_e[0], upc_e[1:7], upc_e[7]
+    last = d[5]
+    if last in "012":
+        body = d[0:2] + last + "0000" + d[2:5]
+    elif last == "3":
+        body = d[0:3] + "00000" + d[3:5]
+    elif last == "4":
+        body = d[0:4] + "00000" + d[4]
+    else:
+        body = d[0:5] + "0000" + last
+    return ns + body + check
+
+
+def e2_check_digits(locale):
+    """Share of generated identifiers that pass an independent validator."""
+    from stdnum import bic, ean, isbn, luhn
+    from stdnum.iso7064 import mod_97_10
+
+    from pashto_toolkit import PashtoFaker
+
+    f = PashtoFaker(locale, seed=SEED)
+
+    def iban_ok(value):
+        # Afghanistan has no entry in the SWIFT IBAN registry, so only the
+        # ISO 7064 MOD 97-10 check digits can be verified, not the national format.
+        return mod_97_10.is_valid(value[4:] + value[:4])
+
+    checks = {
+        "afghan_id (Luhn)": (lambda: f.afghan_id(separator=""), luhn.is_valid),
+        "credit_card_number (Luhn)": (f.credit_card_number, luhn.is_valid),
+        "ean13": (f.ean13, ean.is_valid),
+        "ean8": (f.ean8, ean.is_valid),
+        "upc_a": (f.upc_a, lambda v: ean.is_valid("0" + v)),
+        "upc_e (via UPC-A expansion)": (f.upc_e, lambda v: ean.is_valid("0" + upc_e_to_upc_a(v))),
+        "isbn13": (f.isbn13, isbn.is_valid),
+        "isbn10": (f.isbn10, isbn.is_valid),
+        "isbn13 hyphenation matches registry": (f.isbn13, lambda v: isbn.format(v) == v),
+        "sbn9 (as ISBN-10 with leading 0)": (f.sbn9, lambda v: isbn.is_valid("0" + v.replace("-", ""))),
+        "iban (MOD 97-10)": (f.iban, iban_ok),
+        "swift / BIC": (f.swift, bic.is_valid),
+    }
+    out = {}
+    for name, (gen, ok) in checks.items():
+        bad = [v for v in (gen() for _ in range(N)) if not ok(v)]
+        out[name] = {"n": N, "valid": N - len(bad), "rate": (N - len(bad)) / N, "examples_invalid": bad[:3]}
+    record(f"E2_check_digits_{locale}", results=out,
+           all_valid=all(v["valid"] == v["n"] for v in out.values()))
+
+
+# --------------------------------------------------------------------------- E3
+def e3_phone_numbers(locale):
+    import phonenumbers
+    from phonenumbers import PhoneNumberType as T
+
+    from pashto_toolkit import PashtoFaker
+
+    f = PashtoFaker(locale, seed=SEED)
+    out = {}
+    for name, gen in (("phone_number", f.phone_number), ("mobile_number", f.mobile_number),
+                      ("e164", f.e164), ("msisdn", lambda: "+" + f.msisdn())):
+        valid, types, bad = 0, {}, []
+        for _ in range(N):
+            v = gen()
+            p = phonenumbers.parse(v, "AF")
+            if phonenumbers.is_valid_number(p):
+                valid += 1
+                t = phonenumbers.number_type(p)
+                types[T.to_string(t)] = types.get(T.to_string(t), 0) + 1
+            elif len(bad) < 3:
+                bad.append(v)
+        out[name] = {"n": N, "valid": valid, "rate": valid / N, "types": types, "examples_invalid": bad}
+    mobile_types = out["mobile_number"]["types"]
+    record(f"E3_phone_{locale}", libphonenumber_version=md.version("phonenumbers"), results=out,
+           mobile_number_all_mobile=set(mobile_types) <= {"MOBILE"})
+
+
+# --------------------------------------------------------------------------- E4
+def e4_solar_calendar():
+    """Every day 1900-01-01..2100-12-31 against jdatetime."""
+    import jdatetime
+
+    from pashto_toolkit.fake.solar import to_solar
+
+    day, end, days, mismatches = date(1900, 1, 1), date(2100, 12, 31), 0, []
+    while day <= end:
+        j = jdatetime.date.fromgregorian(date=day)
+        if to_solar(day) != (j.year, j.month, j.day):
+            mismatches.append((day.isoformat(), to_solar(day), (j.year, j.month, j.day)))
+        days += 1
+        day += timedelta(days=1)
+    record("E4_solar_calendar", jdatetime_version=jdatetime.__VERSION__, days_checked=days,
+           mismatches=len(mismatches), first_mismatches=mismatches[:5])
+
+
+# --------------------------------------------------------------------------- E5
+NE_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/"
+          "geojson/ne_10m_admin_0_countries.geojson")
+
+
+def _afghanistan_rings():
+    cache = HERE / "data" / "ne_10m_admin_0_countries.geojson"
+    if not cache.exists():
+        cache.parent.mkdir(exist_ok=True)
+        urllib.request.urlretrieve(NE_URL, cache)
+    data = json.loads(cache.read_text(encoding="utf-8"))
+    feat = next(x for x in data["features"] if x["properties"].get("ADM0_A3") == "AFG")
+    geom = feat["geometry"]
+    polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    return [ring for poly in polys for ring in poly[:1]], hashlib.sha256(cache.read_bytes()).hexdigest()
+
+
+def _inside(lon, lat, ring):
+    inside, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def e5_coordinates():
+    """local_latlng() against the detailed 1:10m outline, which the library does not use."""
+    from pashto_toolkit import PashtoFaker
+
+    rings, digest = _afghanistan_rings()
+    vertices = sum(len(r) for r in rings)
+    f = PashtoFaker("en_AF", seed=SEED)
+    n = min(N, 20000)
+    inside = sum(any(_inside(float(lon), float(lat), r) for r in rings)
+                 for lat, lon in (f.local_latlng() for _ in range(n)))
+    record("E5_coordinates", n=n, inside_10m_outline=inside, rate=inside / n,
+           reference="Natural Earth 1:10m admin-0", reference_vertices=vertices, reference_sha256=digest)
+
+
+# --------------------------------------------------------------------------- E6
+FORBIDDEN = {
+    "\u0643": "Arabic kaf (use ک)",
+    "\u06af": "Persian gaf (use ګ)",
+    "\u0649": "Arabic alef maksura (use ی)",
+    "\u06c1": "Urdu heh goal (use ه)",
+    "\u06cc\u0654": "decomposed yeh+hamza",
+}
+
+
+def e6_orthography():
+    """Pashto-script output uses Pashto letter forms and no Latin letters."""
+    from pashto_toolkit import PashtoFaker
+
+    f = PashtoFaker("pa_AF", seed=SEED)
+    fields = ["name", "first_name_male", "first_name_female", "last_name", "province", "city", "district",
+              "street_name", "address", "job", "company", "bank_name", "color_name", "month_name",
+              "day_of_week", "currency_name", "word", "sentence"]
+    n_per = min(N, 20000)
+    violations, latin, total_chars = {}, 0, 0
+    for field in fields:
+        gen = getattr(f, field)
+        for _ in range(n_per):
+            text = str(gen())
+            total_chars += len(text)
+            for bad, why in FORBIDDEN.items():
+                if bad in text:
+                    violations.setdefault(why, []).append(text)
+            if any("a" <= c.lower() <= "z" for c in text):
+                latin += 1
+    record("E6_orthography", fields=len(fields), samples=len(fields) * n_per, characters=total_chars,
+           forbidden_letter_hits={k: len(v) for k, v in violations.items()},
+           samples_with_latin_letters=latin)
+
+
+# --------------------------------------------------------------------------- E7
+def e7_reproducibility():
+    """The same seed gives identical output in fresh processes under different hash seeds.
+
+    Sets are compared by content: a Python set has no defined order, so its
+    repr legitimately varies with PYTHONHASHSEED while its value does not.
+    """
+    code = (
+        "import hashlib,sys\n"
+        "from pashto_toolkit import PashtoFaker\n"
+        "CLOCK={'past_datetime','future_datetime','past_date','future_date','time_series',"
+        "'date_this_year','date_this_month','date_this_decade','date_this_century',"
+        "'date_time_this_year','date_time_this_month','date_time_this_decade','date_time_this_century',"
+        "'unix_time','iso8601','date_time','date','time','date_object','time_object','year','month',"
+        "'day_of_month','month_name','day_of_week','century','am_pm','date_of_birth','passport_dates',"
+        "'passport_dob','passport_full','profile','simple_profile','credit_card_expire','credit_card_full',"
+        "'timezone','pytimezone','zip','tar','image','binary'}\n"
+        "def canon(v):\n"
+        "    if isinstance(v,(set,frozenset)): return '{'+','.join(sorted(canon(x) for x in v))+'}'\n"
+        "    if isinstance(v,dict): return '{'+','.join(canon(k)+':'+canon(x) for k,x in v.items())+'}'\n"
+        "    if isinstance(v,(list,tuple)): return '['+','.join(canon(x) for x in v)+']'\n"
+        "    return repr(v)\n"
+        "h=hashlib.sha256()\n"
+        "for loc in ('pa_AF','en_AF'):\n"
+        "    f=PashtoFaker(loc,seed=99)\n"
+        "    for name in sorted(f.formatters()):\n"
+        "        if name in CLOCK: continue\n"
+        "        try: v=getattr(f,name)()\n"
+        "        except TypeError: continue\n"
+        "        h.update(f'{name}={canon(v)}'.encode())\n"
+        "print(h.hexdigest())\n"
+    )
+    digests = []
+    for hashseed in ("0", "1", "12345", "random"):
+        env = dict(os.environ, PYTHONHASHSEED=hashseed)
+        digests.append(subprocess.run([sys.executable, "-c", code], env=env, capture_output=True,
+                                      text=True, check=True).stdout.strip())
+    record("E7_reproducibility", processes=len(digests), distinct_digests=len(set(digests)), digest=digests[0])
+
+
+# --------------------------------------------------------------------------- E8
+def e8_profiles():
+    """A record's given name is drawn from the pool matching its sex."""
+    from pashto_toolkit import PashtoFaker
+    from pashto_toolkit.fake.providers import provider_class
+
+    out = {}
+    for loc in ("pa_AF", "en_AF"):
+        person = provider_class("person", loc)
+        male, female = set(person.pashto_male_first_names), set(person.pashto_female_first_names)
+        f = PashtoFaker(loc, seed=SEED)
+        n, wrong = min(N, 20000), 0
+        for _ in range(n):
+            p = f.profile(fields=["name", "sex"])
+            words = p["name"].split()
+            own, other = (female, male) if p["sex"] == "F" else (male, female)
+            stems = {" ".join(words[i:j]) for i in range(len(words)) for j in range(i + 1, len(words) + 1)}
+            if not stems & own and stems & (other - own):
+                wrong += 1
+        out[loc] = {"n": n, "sex_mismatches": wrong}
+    record("E8_profiles", results=out)
+
+
+# --------------------------------------------------------------------------- E9
+def _bench(fn, n=20000, repeats=5):
+    times = []
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        for _ in range(n):
+            fn()
+        times.append(time.perf_counter() - t0)
+    return round(n / statistics.median(times))
+
+
+def e9_performance():
+    """Throughput, calls per second (median of 5 runs). Hardware-dependent."""
+    from faker import Faker
+
+    from pashto_toolkit import PashtoFaker
+
+    rows = {}
+    for label, f in (("pashto-toolkit pa_AF", PashtoFaker("pa_AF", seed=1)),
+                     ("pashto-toolkit en_AF", PashtoFaker("en_AF", seed=1)),
+                     ("Faker en_US", Faker("en_US")), ("Faker fa_IR", Faker("fa_IR"))):
+        rows[label] = {m: _bench(getattr(f, m)) for m in ("name", "address", "phone_number")}
+    imports = {}
+    for mod in ("pashto_toolkit", "faker"):
+        t = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            subprocess.run([sys.executable, "-c", f"import {mod}"], check=True)
+            t.append(time.perf_counter() - t0)
+        imports[mod] = round(statistics.median(t), 3)
+    record("E9_performance", calls_per_second=rows, process_start_plus_import_seconds=imports)
+
+
+# --------------------------------------------------------------------------- E10
+def e10_inventory():
+    """Size of the library and its data."""
+    import pashto_toolkit
+    from pashto_toolkit import PashtoFaker
+    from pashto_toolkit.fake.providers import provider_class
+    from pashto_toolkit.fake.providers.address.afghanistan import PROVINCES
+
+    pa, en = provider_class("person", "pa_AF"), provider_class("person", "en_AF")
+    root = Path(pashto_toolkit.__file__).parent
+    py = list(root.rglob("*.py"))
+    tests = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", str(HERE.parents[1] / "tests")],
+                           capture_output=True, text=True).stdout
+    n_tests = next((int(line.split()[0]) for line in tests.splitlines() if line.endswith(("tests collected",
+                    "test collected")) or " tests collected" in line), None)
+    record(
+        "E10_inventory",
+        version=md.version("pashto-toolkit"),
+        runtime_dependencies=md.requires("pashto-toolkit") or [],
+        formatters_per_locale={loc: len(PashtoFaker(loc).formatters()) for loc in ("pa_AF", "en_AF")},
+        python_files=len(py), lines_of_code=sum(len(p.read_text(encoding="utf-8").splitlines()) for p in py),
+        tests=n_tests,
+        provinces=len(PROVINCES), districts=sum(len(p[2]) for p in PROVINCES),
+        pashto_male_given=len(pa.pashto_male_first_names), pashto_female_given=len(pa.pashto_female_first_names),
+        pashto_family=len(pa.last_names), latin_male_given=len(en.pashto_male_first_names),
+        latin_female_given=len(en.pashto_female_first_names), latin_family=len(en.last_names),
+        jobs_pa=len(provider_class("job", "pa_AF").jobs),
+        colours_pa=len(provider_class("color", "pa_AF").all_colors),
+        banks=len(provider_class("bank", "pa_AF").banks),
+    )
+
+
+def main():
+    random.seed(SEED)
+    RESULTS["meta"] = {
+        "date": date.today().isoformat(), "python": platform.python_version(),
+        "platform": platform.platform(), "machine": platform.machine(), "n_samples": N, "seed": SEED,
+        "pashto_toolkit": md.version("pashto-toolkit"),
+        "git_commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
+                                     text=True).stdout.strip(),
+    }
+    e1_locale_coverage()
+    for loc in ("pa_AF", "en_AF"):
+        e2_check_digits(loc)
+        e3_phone_numbers(loc)
+    e4_solar_calendar()
+    e5_coordinates()
+    e6_orthography()
+    e7_reproducibility()
+    e8_profiles()
+    e9_performance()
+    e10_inventory()
+    (HERE / "results.json").write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False, default=str),
+                                       encoding="utf-8")
+    print("wrote", HERE / "results.json")
+
+
+if __name__ == "__main__":
+    main()

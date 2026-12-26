@@ -1,0 +1,361 @@
+{
+  "meta": {
+    "date": "2026-12-26",
+    "python": "3.14.8",
+    "platform": "Linux-7.1.5+kali-amd64-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "n_samples": 100000,
+    "seed": 2026,
+    "pashto_toolkit": "0.1.0",
+    "git_commit": "3bc4a4c"
+  },
+  "experiments": {
+    "E1_locale_coverage": {
+      "faker_version": "40.83.0",
+      "faker_locales": 111,
+      "faker_pashto_or_af": [],
+      "faker_has_persian": [
+        "fa_IR"
+      ],
+      "mimesis_version": "23.0.0",
+      "mimesis_locales": 48,
+      "mimesis_pashto_or_af": [],
+      "mimesis_has_persian": [
+        "fa"
+      ]
+    },
+    "E2_check_digits_pa_AF": {
+      "results": {
+        "afghan_id (Luhn)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "credit_card_number (Luhn)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "ean13": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "ean8": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "upc_a": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "upc_e (via UPC-A expansion)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn13": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn10": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn13 hyphenation matches registry": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "sbn9 (as ISBN-10 with leading 0)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "iban (MOD 97-10)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "swift / BIC": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        }
+      },
+      "all_valid": true
+    },
+    "E3_phone_pa_AF": {
+      "libphonenumber_version": "9.0.46",
+      "results": {
+        "phone_number": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 66925,
+            "FIXED_LINE": 33075
+          },
+          "examples_invalid": []
+        },
+        "mobile_number": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 100000
+          },
+          "examples_invalid": []
+        },
+        "e164": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 66567,
+            "FIXED_LINE": 33433
+          },
+          "examples_invalid": []
+        },
+        "msisdn": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 100000
+          },
+          "examples_invalid": []
+        }
+      },
+      "mobile_number_all_mobile": true
+    },
+    "E2_check_digits_en_AF": {
+      "results": {
+        "afghan_id (Luhn)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "credit_card_number (Luhn)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "ean13": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "ean8": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "upc_a": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "upc_e (via UPC-A expansion)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn13": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn10": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "isbn13 hyphenation matches registry": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "sbn9 (as ISBN-10 with leading 0)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "iban (MOD 97-10)": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        },
+        "swift / BIC": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "examples_invalid": []
+        }
+      },
+      "all_valid": true
+    },
+    "E3_phone_en_AF": {
+      "libphonenumber_version": "9.0.46",
+      "results": {
+        "phone_number": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 66925,
+            "FIXED_LINE": 33075
+          },
+          "examples_invalid": []
+        },
+        "mobile_number": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 100000
+          },
+          "examples_invalid": []
+        },
+        "e164": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 66567,
+            "FIXED_LINE": 33433
+          },
+          "examples_invalid": []
+        },
+        "msisdn": {
+          "n": 100000,
+          "valid": 100000,
+          "rate": 1.0,
+          "types": {
+            "MOBILE": 100000
+          },
+          "examples_invalid": []
+        }
+      },
+      "mobile_number_all_mobile": true
+    },
+    "E4_solar_calendar": {
+      "jdatetime_version": "6.1.1",
+      "days_checked": 73414,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    "E5_coordinates": {
+      "n": 20000,
+      "inside_10m_border": 20000,
+      "rate": 1.0,
+      "reference": "Natural Earth 1:10m admin-0",
+      "reference_vertices": 1530,
+      "reference_sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+    },
+    "E6_orthography": {
+      "fields": 18,
+      "samples": 360000,
+      "characters": 4139879,
+      "forbidden_letter_hits": {},
+      "samples_with_latin_letters": 0
+    },
+    "E7_reproducibility": {
+      "processes": 4,
+      "distinct_digests": 1,
+      "digest": "29200d1a26a7d81b579d60c2bbb79d0454037bef705334c95ef2fedb21eb3b62"
+    },
+    "E8_profiles": {
+      "results": {
+        "pa_AF": {
+          "n": 20000,
+          "sex_mismatches": 0
+        },
+        "en_AF": {
+          "n": 20000,
+          "sex_mismatches": 0
+        }
+      }
+    },
+    "E9_performance": {
+      "calls_per_second": {
+        "pashto-toolkit pa_AF": {
+          "name": 549520,
+          "address": 207980,
+          "phone_number": 229138
+        },
+        "pashto-toolkit en_AF": {
+          "name": 527004,
+          "address": 213484,
+          "phone_number": 235793
+        },
+        "Faker en_US": {
+          "name": 136697,
+          "address": 30972,
+          "phone_number": 113550
+        },
+        "Faker fa_IR": {
+          "name": 162960,
+          "address": 26039,
+          "phone_number": 166964
+        }
+      },
+      "process_start_plus_import_seconds": {
+        "pashto_toolkit": 0.026,
+        "faker": 0.115
+      }
+    },
+    "E10_inventory": {
+      "version": "0.1.0",
+      "runtime_dependencies": [
+        "pytest>=7; extra == \"dev\"",
+        "ruff>=0.5; extra == \"dev\""
+      ],
+      "formatters_per_locale": {
+        "pa_AF": 287,
+        "en_AF": 287
+      },
+      "python_files": 69,
+      "lines_of_code": 5139,
+      "tests": 361,
+      "provinces": 34,
+      "districts": 409,
+      "pashto_male_given": 372,
+      "pashto_female_given": 244,
+      "pashto_family": 93,
+      "latin_male_given": 372,
+      "latin_female_given": 236,
+      "latin_family": 220,
+      "jobs_pa": 131,
+      "colours_pa": 139,
+      "banks": 11
+    }
+  }
+}
