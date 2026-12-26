@@ -1,0 +1,143 @@
+{
+ "postcodes": {
+  "features": 1408,
+  "distinct_codes": 1408,
+  "features_without_province_assigned_to_kabul": 8,
+  "city_codes": 977,
+  "city_code_with_rural_district_skipped": 1,
+  "rural_codes": 430,
+  "rural_district_names_in_file": 424,
+  "shipped_city_codes": 977,
+  "shipped_rural_codes": 377,
+  "shipped_total": 1354,
+  "rural_codes_not_linked_to_a_library_district": 53,
+  "linked_library_districts": 371
+ },
+ "villages": {
+  "geonames_entries": 75843,
+  "populated_places": 32574,
+  "ordinary_village_codes": 30639,
+  "plain_latin_name": 30099,
+  "standard_pashto_spelling": 22511,
+  "consonants_match": 22392,
+  "inside_a_linked_rural_area": 18810,
+  "unmatched_outside_linked_areas": 3582,
+  "distinct_after_removing_repeats_in_one_area": 17775,
+  "shipped_villages": 17775,
+  "rural_areas_with_a_village": 372,
+  "linked_rural_areas": 377
+ },
+ "districts_vs_codab": {
+  "codab_provinces": 34,
+  "codab_districts": 457,
+  "library_districts": 409,
+  "matched_by_spelling": 383,
+  "threshold": 0.8,
+  "not_matched_automatically": [
+   [
+    "Badakhshan",
+    "Maimay"
+   ],
+   [
+    "Badakhshan",
+    "Nusay"
+   ],
+   [
+    "Badakhshan",
+    "Shiki"
+   ],
+   [
+    "Badakhshan",
+    "Yaftal-e Sufla"
+   ],
+   [
+    "Baghlan",
+    "Baghlan-e Jadid"
+   ],
+   [
+    "Baghlan",
+    "Farang wa Gharu"
+   ],
+   [
+    "Baghlan",
+    "Khwaja Hijran"
+   ],
+   [
+    "Balkh",
+    "Khulm"
+   ],
+   [
+    "Balkh",
+    "Kishindih"
+   ],
+   [
+    "Daykundi",
+    "Gizab"
+   ],
+   [
+    "Ghazni",
+    "Khogyani"
+   ],
+   [
+    "Ghor",
+    "Chaghcharan"
+   ],
+   [
+    "Helmand",
+    "Nawa-e Barakzai"
+   ],
+   [
+    "Helmand",
+    "Reg"
+   ],
+   [
+    "Kandahar",
+    "Zhari"
+   ],
+   [
+    "Khost",
+    "Khost"
+   ],
+   [
+    "Khost",
+    "Mandozai"
+   ],
+   [
+    "Khost",
+    "Sabari"
+   ],
+   [
+    "Khost",
+    "Shamal"
+   ],
+   [
+    "Khost",
+    "Tere Zayi"
+   ],
+   [
+    "Kunar",
+    "Narang wa Badil"
+   ],
+   [
+    "Kunduz",
+    "Archi"
+   ],
+   [
+    "Paktia",
+    "Zadran"
+   ],
+   [
+    "Panjshir",
+    "Khenj"
+   ],
+   [
+    "Uruzgan",
+    "Shahid-e Hassas"
+   ],
+   [
+    "Zabul",
+    "Kakar"
+   ]
+  ]
+ }
+}

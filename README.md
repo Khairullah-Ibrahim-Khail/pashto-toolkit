@@ -226,7 +226,9 @@ fake.profile(safe_mail=True)        # mail at example.com/.net/.org only
 Generated values are synthetic, but they look real, so a name, phone number
 or e-mail address can by chance belong to a real person. Where a test might
 send mail, use `safe_mail=True` or `safe_email()`: those addresses use only
-the domains reserved for testing (RFC 2606) and can never reach a mailbox.
+the domains reserved for documentation and testing (RFC 2606), which are
+intended for non-deliverable test addresses. Names, phone numbers and other
+identifiers may still coincide with real-world values.
 
 The record is one person. The username and email are built from the
 person's own name in both locales (`ps_AF` looks the Pashto name up in the
