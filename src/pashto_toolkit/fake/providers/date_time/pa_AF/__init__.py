@@ -2,18 +2,17 @@ from .. import Provider as DateTimeProvider
 
 
 class Provider(DateTimeProvider):
-    """Dates for ``pa_AF``: Afghan day and solar month names in Pashto."""
+    """Dates for ``pa_AF``: Pashto day names and Pashto solar month names."""
 
-    # The week starts on Saturday. These are the names in everyday and
-    # official use in Afghanistan.
+    # The week starts on Saturday. Pashto day names.
     day_names = (
-        "شنبه",        # Saturday
-        "یکشنبه",      # Sunday
-        "دوشنبه",      # Monday
-        "سه شنبه",     # Tuesday
-        "چهارشنبه",    # Wednesday
-        "پنجشنبه",     # Thursday
-        "جمعه",        # Friday
+        "پیلنۍ",   # Saturday
+        "یونۍ",    # Sunday
+        "دونۍ",    # Monday
+        "منځنۍ",   # Tuesday
+        "څلورنۍ",  # Wednesday
+        "پینځنۍ",  # Thursday
+        "جمعه",    # Friday
     )
 
     # Solar months; slot 0 is unused so slot 1 is وری (Hamal), which begins

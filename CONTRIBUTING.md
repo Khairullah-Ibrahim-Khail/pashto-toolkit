@@ -49,7 +49,19 @@ These are enforced by the tests, so a change that breaks one will fail CI.
 **Name endings.** A woman's name in -ay ends in `ۍ` (ملالۍ, سپوږمۍ), not
 `ي` or `ئ`. A man's name in -ay ends in `ی` (زلمی, توریالی), never `ې`. A
 tribal surname in -zay is singular and ends in `ی` (احمدزی, پوپلزی); `ي`
-there would make it the plural, the tribe.
+there would make it the plural, the tribe. A final -i sound is `ي` (صافي, ولي).
+These follow the Afghan orthography regulated by the Academy of Sciences of
+Afghanistan (summarised at https://en.wikipedia.org/wiki/Pashto_alphabet):
+`ی` after a consonant marks a masculine -ay, `ۍ` at the end of a word is
+always feminine, and `ي` writes -i.
+
+**Pashto names only.** This library is for Pashto. Do not add Persian or Dari
+names: no Iranian epic names (Rustam, Sohrab, Jamshid), no names built on
+Persian words (-naz, -ara, mah-, bano, pari), no Persian spelling where
+Pashto has its own (روشان for روښان), and no Persian surname endings such as
+-zada. Arabic and Islamic names that Pashtuns use (احمد, فاطمه) are fine.
+
+**Day names** are the Pashto ones: پیلنۍ، یونۍ، دونۍ، منځنۍ، څلورنۍ، پینځنۍ، جمعه.
 
 `آ` is preserved, never folded to `ا`. Place names carry it: فيض آباد,
 اسدآباد, دوآب, آقچه.
@@ -93,7 +105,8 @@ Anything with a check digit gets a correct one. The algorithms are in
 ## Adding a locale
 
 The package is not limited to Afghanistan by design, only by what has been
-written. Dari (`fa_AF`) would be the obvious next one. A locale is a
+written. Pashto as written in Pakistan (`ps_PK`, Peshawar orthography) would
+be the obvious next one. A locale is a
 subpackage per provider type holding the data; the base providers supply the
 behaviour.
 

@@ -9,12 +9,12 @@ from pashto_toolkit import PashtoFaker
 
 fake = PashtoFaker()                  # pa_AF, Pashto script
 
-fake.name()                           # 'اولس یار زند'
+fake.name()                           # 'ریشتین اشرف'
 fake.province()                       # 'پروان'
-fake.phone_number()                   # '+93 767 929 081'
-fake.afghan_id()                      # '1339-075-793-837'
-fake.bank_name()                      # 'بانک ملي افغان'
-fake.pricetag()                       # '31,809 ؋'
+fake.phone_number()                   # '+93 789 328 792'
+fake.afghan_id()                      # '8421-809-679-293'
+fake.bank_name()                      # 'د افغانستان بانک'
+fake.pricetag()                       # '103 ؋'
 ```
 
 The same data transliterated, for systems that cannot store Pashto script:
@@ -22,9 +22,9 @@ The same data transliterated, for systems that cannot store Pashto script:
 ```python
 fake = PashtoFaker("en_AF")
 
-fake.name()                           # 'Patang Nadiri'
-fake.province()                       # 'Parwan'
-fake.city()                           # 'Tarinkot'
+fake.name()                           # 'Sahim Wardaki'
+fake.province()                       # 'Samangan'
+fake.city()                           # 'Charikar'
 ```
 
 ## Install
@@ -62,20 +62,20 @@ names are separate pools, one in Pashto script and one in Latin script, so a
 
 | | `pa_AF` | `en_AF` |
 |---|---|---|
-| `name()` | اولس یار زند | Patang Nadiri |
+| `name()` | ریشتین اشرف | Sahim Wardaki |
 | `province()` | پروان | Parwan |
-| `city()` | ترینکوټ | Tarinkot |
-| `district()` | کوهستانات | Kohistanat |
-| `street_name()` | خوشال خان سړک | Khushal Khan Road |
-| `address()` | شهیدانو کوڅه 4، زدران ولسوالي، پکتیا ولایت، 2744 | Martyrs Street 4, Zadran District, Paktia Province, 2744 |
-| `bank_name()` | بانک ملي افغان | Bank-e-Millie Afghan |
-| `job()` | کنډکټر | Mayor |
-| `month_name()` | چنګاښ | Sunbula |
-| `day_of_week()` | پنجشنبه | Yakshanba |
-| `color_name()` | کهربایي | Gold |
-| `currency_name()` | امریکایي ډالر | United States dollar |
-| `word()` | عادلانه | night |
-| `pricetag()` | 31,809 ؋ | AFN 31,809 |
+| `city()` | چاریکار | Charikar |
+| `district()` | شینواري | Shinwari |
+| `street_name()` | کمپنۍ سړک | Company Road |
+| `address()` | احمد شاه بابا سړک 88، سرخ پارسا ولسوالي، پروان ولایت، 2224 | Ahmad Shah Baba Road 88, Surkh-e Parsa District, Parwan Province, 2224 |
+| `bank_name()` | افغان یونایټډ بانک | Afghan United Bank |
+| `job()` | زرګر | Firefighter |
+| `month_name()` | زمری | Asad |
+| `day_of_week()` | دونۍ | Donay |
+| `color_name()` | کاکائویي | Saddle Brown |
+| `currency_name()` | سعودي ریال | Saudi riyal |
+| `word()` | شېبه | notice |
+| `pricetag()` | 977,893 ؋ | AFN 977,893 |
 
 Values that are machine-readable in real life stay Latin in both locales,
 because that is what they are: email addresses, usernames, domains,
@@ -180,12 +180,12 @@ and a row ends up with one person's name beside another's email.
 
 ```python
 fake.simple_profile()
-# {'username': 'mursal.nadiri463',          # en_AF
-#  'name': 'Mursal Nadiri',
+# {'username': 'zareena.zardad878',         # en_AF
+#  'name': 'Zareena Zardad',
 #  'sex': 'F',
-#  'address': 'Karte Char Road 892, Farsi District, Herat Province, 3839',
-#  'mail': 'mursal.nadiri463@outlook.com',
-#  'birthdate': datetime.date(1936, 6, 5)}
+#  'address': 'Darulaman Road 428, Sheikh Ali District, Parwan Province, 2113',
+#  'mail': 'zareena.zardad878@pashtomail.af',
+#  'birthdate': datetime.date(1991, 2, 12)}
 
 fake.profile()                      # the full record
 fake.profile(sex="F")               # a woman
@@ -288,7 +288,9 @@ Written in standard Afghan Pashto orthography, and tested for it: Pashto
 Pashto `ک` and `ګ` rather than the Arabic and Persian forms, and `آ`
 preserved in the place names that carry it. Women's names in -ay end in
 `ۍ` (ملالۍ), men's in `ی` (زلمی), and a tribal surname in -zay ends in `ی`
-(احمدزی). Colours, jobs and day names are Pashto words, not Dari ones.
+(احمدزی), and a final -i is `ي` (صافي), following the Afghan orthography of
+the Academy of Sciences of Afghanistan. Colours, jobs and day names
+(پیلنۍ … جمعه) are Pashto words, and no name is Persian or Dari.
 
 The data is checked, not just present. Tests assert the script and shape of
 what each formatter returns, verify every check digit, hold the province,

@@ -316,3 +316,50 @@ def test_pashto_jobs_hold_no_known_non_occupations():
     jobs = set(provider_class("job", "pa_AF").jobs)
     assert not jobs & {"تخم", "رنګ", "حلوا", "کتابتون", "مینځل", "اوبدل", "زیور", "عطر", "پوسته",
                        "کارګران", "پیلوټ", "ده ژوند محافظ"}
+
+
+# --- Pashto only: day names, no Persian/Dari names, Afghan orthography ---------------
+def test_day_names_are_the_pashto_ones():
+    assert provider_class("date_time", "pa_AF").day_names == (
+        "پیلنۍ", "یونۍ", "دونۍ", "منځنۍ", "څلورنۍ", "پینځنۍ", "جمعه")
+    assert provider_class("date_time", "en_AF").day_names == (
+        "Peelanay", "Yonay", "Donay", "Manznay", "Tsalornay", "Pindznay", "Juma")
+
+
+def test_there_are_no_tajik_name_pools():
+    person = provider_class("person", "en_AF")
+    assert not hasattr(person, "tajik_male_first_names")
+    assert not hasattr(person, "tajik_female_first_names")
+
+
+PERSIAN_NAMES_PA = {
+    "فرهاد", "فریدون", "بهرام", "جمشید", "بابک", "پرویز", "رستم", "سهراب", "اسفندیار", "جهانګیر",
+    "روشان", "پروین", "فرشته", "فرحناز", "مهناز", "جهان آرا", "ماه جبین", "ماه نور", "مهوش", "بانو",
+    "نازنینه", "پری زاد", "شېرین", "نسرین", "بنفشه", "احمدزاده", "شیرزاد", "زند",
+}
+PERSIAN_NAMES_EN = {
+    "Farhad", "Farihund", "Bahram", "Jamshed", "Babak", "Parwiz", "Rustam", "Sohrab", "Asfandyar",
+    "Jahangir", "Parwin", "Fereshta", "Farahnaz", "Mahnaz", "Jahanara", "Mahjabin", "Mahnur", "Mahwish",
+    "Bano", "Nazanina", "Parizad", "Nasreen", "Banafsha", "Hosseini", "Kazemi", "Rostami", "Khorasani",
+    "Jafari", "Hashemi", "Nadiri", "Zand",
+}
+
+
+@pytest.mark.parametrize("locale,banned", [("pa_AF", PERSIAN_NAMES_PA), ("en_AF", PERSIAN_NAMES_EN)])
+def test_no_persian_or_dari_names(locale, banned):
+    person = provider_class("person", locale)
+    pools = ("pashto_male_first_names", "pashto_female_first_names", "last_names",
+             "male_first_names", "female_first_names", "last_names_email")
+    names = set().union(*(set(getattr(person, p, ())) for p in pools))
+    assert not names & banned, sorted(names & banned)
+
+
+def test_no_persian_zada_suffix():
+    assert "زاده" not in provider_class("person", "pa_AF").suffixes
+    assert "zada" not in provider_class("person", "en_AF").suffixes
+
+
+def test_final_i_is_written_with_ye_with_dots():
+    names = set(provider_class("person", "pa_AF").pashto_male_first_names)
+    assert {"سامي", "زکي", "صافي", "ولي"} <= names
+    assert not names & {"سامی", "زکی", "صافی", "ولی"}

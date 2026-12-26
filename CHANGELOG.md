@@ -33,14 +33,15 @@ Data:
 
 - Districts were rebuilt from the published list into one table shared by both locales. At least ten were under the wrong province (Chisht-e Sharif under Kabul, Saydabad under Bamyan, Arghistan under Paktika, Nawur under Daykundi, Kama under Kunar and others), five were listed twice under different spellings, and major districts such as Shindand, Maiwand, Daman, Chahar Asyab and Marjah were missing. The Pashto and English tables also disagreed on the number of districts.
 - Pashto addresses spelled ولسوالي as ولسوالی, used the Latin comma, and named a district together with a different district's city.
-- `en_AF` surnames included Iranian names (Khomeini, Pahlavi, Shirazi, Tehrani and dozens more), place and language names (Jalalabad, Nangarhar, Dari, Farsi). The "Tajik" pool held Uzbek and Tajikistani spellings (Otabek, Ulugbek) rather than Afghan ones.
+- `en_AF` surnames included Iranian names (Khomeini, Pahlavi, Shirazi, Tehrani and dozens more), place and language names (Jalalabad, Nangarhar, Dari, Farsi).
 - `en_AF` female honorifics included kinship words — Mor (mother), Khor (sister), Nia (grandmother), Tror (aunt) — so names read as "Grandmother Kalsoom".
 - Titles were listed as given names (ښاغلې, پوهاند, حاجی, ملا, Haji, Mullah), alongside fragments (عبدال, ذبی, Abdul), an English name (Grant) and men's names in the women's pool (امید, پیمان, کاوش).
 - Women's names were spelled up to four ways (ملالي, ملالئ, ملالۍ); they now use the standard ۍ. Men's names in -ay used ې; they now use ی. Tribal surnames in -zay now end in ی (احمدزی).
 - Seven Pashto colour names were defined twice, so the second silently replaced the first, and most colour words were Dari (سبز, آبی, تیره, روشن). The `en_AF` table defined Dark Cyan twice.
 - The Pashto job list held words that are not occupations (تخم, رنګ, حلوا, کتابتون), a plural and a duplicate spelling.
 - The bank list held Kabul Bank, which collapsed in 2010, and Standard Chartered, which has left; the two locales listed different banks. Company names now match the bank names.
-- Day names are those in everyday and official use (شنبه … جمعه) rather than coined forms.
+- Persian and Dari names removed: Iranian epic names (Rustam, Sohrab, Jamshid, Bahram, Faridun), names built on Persian words (-naz, -ara, mah-, bano, pari), Persian spellings where Pashto has its own (روشان for روښان), Iranian-style surnames (Hosseini, Kazemi, Rostami) and the `-zada` suffix. The separate Tajik name pools are gone; both locales now hold Pashto names only.
+- Names whose final sound is -i are written with ي (سامي, زکي), following the Afghan orthography.
 
 ### Origin
 

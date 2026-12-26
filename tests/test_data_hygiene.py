@@ -304,8 +304,8 @@ def test_the_name_pools_only_overlap_on_unisex_names():
     simple_profile() produced records like sex 'M' named 'Zaituna Wahidi'.
     """
     person = provider_class("person", "en_AF")
-    male = set(person.pashto_male_first_names) | set(person.tajik_male_first_names)
-    female = set(person.pashto_female_first_names) | set(person.tajik_female_first_names)
+    male = set(person.pashto_male_first_names)
+    female = set(person.pashto_female_first_names)
     unexpected = (male & female) - UNISEX_LATIN
     assert not unexpected, f"names in both pools that are not unisex: {sorted(unexpected)}"
 
@@ -324,7 +324,7 @@ def test_known_womens_names_are_not_in_the_male_pool():
         "Zarghuna", "Gulalai", "Kashmala", "Banafsha", "Farishta", "Bibi",
     }
     for locale, male_attrs in (
-        ("en_AF", ("pashto_male_first_names", "tajik_male_first_names")),
+        ("en_AF", ("pashto_male_first_names",)),
         ("pa_AF", ("male_first_names",)),
     ):
         person = provider_class("person", locale)
@@ -348,13 +348,14 @@ def test_profiles_are_gender_consistent(locale):
     mismatches = []
     for _ in range(3000):
         record = fake.simple_profile()
-        stem = record["username"].split(".")[0]
-        if record["sex"] == "F" and stem in male - female:
+        # A two-word given name such as "Tor Pikai" becomes "tor.pikai", so
+        # try every leading run of username parts, not just the first.
+        parts = record["username"].rstrip("0123456789").split(".")
+        stems = {" ".join(parts[:k]) for k in range(1, len(parts) + 1)}
+        own, other = (female, male) if record["sex"] == "F" else (male, female)
+        if not stems & own and stems & (other - own):
             mismatches.append(record)
-        elif record["sex"] == "M" and stem in female - male:
-            mismatches.append(record)
-    # The Tajik pools are a separate source, so allow a small residue.
-    assert len(mismatches) <= 15, f"{len(mismatches)}/3000 gender mismatches, e.g. {mismatches[:3]}"
+    assert not mismatches, f"{len(mismatches)}/3000 gender mismatches, e.g. {mismatches[:3]}"
 
 
 def test_pashto_jobs_are_occupations_not_conditions():
