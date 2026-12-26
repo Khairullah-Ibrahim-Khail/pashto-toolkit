@@ -1,7 +1,7 @@
 """Plain Python values: numbers, strings and containers."""
 
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 from ...core import BaseProvider
 
@@ -20,11 +20,11 @@ class Provider(BaseProvider):
 
     def pyfloat(
         self,
-        left_digits: Optional[int] = None,
-        right_digits: Optional[int] = None,
+        left_digits: int | None = None,
+        right_digits: int | None = None,
         positive: bool = False,
-        min_value: Optional[float] = None,
-        max_value: Optional[float] = None,
+        min_value: float | None = None,
+        max_value: float | None = None,
     ) -> float:
         if min_value is not None and max_value is not None and min_value > max_value:
             raise ValueError("min_value cannot exceed max_value")
@@ -44,8 +44,8 @@ class Provider(BaseProvider):
 
     def pydecimal(
         self,
-        left_digits: Optional[int] = None,
-        right_digits: Optional[int] = None,
+        left_digits: int | None = None,
+        right_digits: int | None = None,
         positive: bool = False,
     ) -> Decimal:
         return Decimal(str(self.pyfloat(left_digits, right_digits, positive)))
@@ -101,7 +101,7 @@ class Provider(BaseProvider):
         spread = max(1, nb_elements // 2)
         return max(1, nb_elements + self.random_int(-spread, spread))
 
-    def pyobject(self, object_type: Optional[type] = None) -> Any:
+    def pyobject(self, object_type: type | None = None) -> Any:
         """A value of ``object_type``, or of a randomly chosen simple type."""
         if object_type is None:
             return self._value()

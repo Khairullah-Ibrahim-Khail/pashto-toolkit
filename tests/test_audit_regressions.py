@@ -232,7 +232,7 @@ def test_both_locales_describe_the_same_districts():
     pa = provider_class("address", "pa_AF")
     en = provider_class("address", "en_AF")
     assert len(pa.provinces) == len(en.provinces) == 34
-    for p_pa, p_en in zip(pa.provinces, en.provinces):
+    for p_pa, p_en in zip(pa.provinces, en.provinces, strict=True):
         assert len(pa.districts[p_pa]) == len(en.districts[p_en]), p_en
 
 

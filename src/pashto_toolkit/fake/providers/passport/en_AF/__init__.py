@@ -1,6 +1,6 @@
 import random as _random
 from datetime import date, timedelta
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 from ....types import SexLiteral
 from .. import Provider as PassportProvider
@@ -37,7 +37,7 @@ class Provider(PassportProvider):
     #: Holders younger than this get the shorter validity.
     adult_age = 18
 
-    def passport_dates(self, birthday: Optional[date] = None) -> Tuple[date, date]:
+    def passport_dates(self, birthday: date | None = None) -> Tuple[date, date]:
         """Issue and expiry dates for a passport that is valid today.
 
         Afghan passports run for 5 or 10 years; a minor's runs for 5. The

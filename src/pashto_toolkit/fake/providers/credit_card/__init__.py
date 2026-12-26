@@ -1,7 +1,7 @@
 """Base credit-card provider."""
 
 from collections import OrderedDict
-from typing import Dict, Optional
+from typing import Dict
 
 from ...checksums import luhn_check_digit
 from ...core import BaseProvider
@@ -13,7 +13,7 @@ class Provider(BaseProvider):
 
     credit_card_types: Dict[str, CreditCard] = OrderedDict()
 
-    def credit_card_type(self, card_type: Optional[str] = None) -> CreditCard:
+    def credit_card_type(self, card_type: str | None = None) -> CreditCard:
         if card_type is None:
             return self.random_element(list(self.credit_card_types.values()))
         try:
@@ -23,10 +23,10 @@ class Provider(BaseProvider):
                 f"Unknown card type {card_type!r}. Known: {sorted(self.credit_card_types)}"
             ) from None
 
-    def credit_card_provider(self, card_type: Optional[str] = None) -> str:
+    def credit_card_provider(self, card_type: str | None = None) -> str:
         return self.credit_card_type(card_type).name
 
-    def credit_card_number(self, card_type: Optional[str] = None) -> str:
+    def credit_card_number(self, card_type: str | None = None) -> str:
         """A card number with a valid Luhn check digit."""
         card = self.credit_card_type(card_type)
         prefix = self.random_element(card.prefixes)
@@ -44,11 +44,11 @@ class Provider(BaseProvider):
         month = (today.month - 1 + months) % 12 + 1
         return date(year, month, 1).strftime(pattern)
 
-    def credit_card_security_code(self, card_type: Optional[str] = None) -> str:
+    def credit_card_security_code(self, card_type: str | None = None) -> str:
         card = self.credit_card_type(card_type)
         return self.numerify("#" * card.security_code_length)
 
-    def credit_card_full(self, card_type: Optional[str] = None) -> str:
+    def credit_card_full(self, card_type: str | None = None) -> str:
         card = self.credit_card_type(card_type)
         owner = self.generator.format("name")
         return (

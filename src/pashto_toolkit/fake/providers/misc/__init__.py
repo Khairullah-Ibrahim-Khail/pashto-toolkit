@@ -3,7 +3,6 @@
 import hashlib
 import string
 import uuid as _uuid
-from typing import Optional, Union
 
 from ...core import BaseProvider
 
@@ -16,10 +15,10 @@ class Provider(BaseProvider):
     def boolean(self, chance_of_getting_true: int = 50) -> bool:
         return self.random_int(1, 100) <= chance_of_getting_true
 
-    def null_boolean(self) -> Optional[bool]:
+    def null_boolean(self) -> bool | None:
         return self.random_element((None, True, False))
 
-    def uuid4(self, cast_to: type = str) -> Union[str, _uuid.UUID, bytes]:
+    def uuid4(self, cast_to: type = str) -> str | _uuid.UUID | bytes:
         """A version-4 UUID drawn from the seeded generator, so it is reproducible."""
         value = _uuid.UUID(int=self.generator.random.getrandbits(128), version=4)
         if cast_to is str:
@@ -31,15 +30,15 @@ class Provider(BaseProvider):
     def binary(self, length: int = 64) -> bytes:
         return bytes(self.random_int(0, 255) for _ in range(length))
 
-    def md5(self, raw_output: bool = False) -> Union[str, bytes]:
+    def md5(self, raw_output: bool = False) -> str | bytes:
         digest = hashlib.md5(self.binary(16))
         return digest.digest() if raw_output else digest.hexdigest()
 
-    def sha1(self, raw_output: bool = False) -> Union[str, bytes]:
+    def sha1(self, raw_output: bool = False) -> str | bytes:
         digest = hashlib.sha1(self.binary(16))
         return digest.digest() if raw_output else digest.hexdigest()
 
-    def sha256(self, raw_output: bool = False) -> Union[str, bytes]:
+    def sha256(self, raw_output: bool = False) -> str | bytes:
         digest = hashlib.sha256(self.binary(16))
         return digest.digest() if raw_output else digest.hexdigest()
 
@@ -102,8 +101,8 @@ class Provider(BaseProvider):
             raise ValueError(f"{enum_cls.__name__} has no members")
         return self.random_element(members)
 
-    def image_url(self, width: Optional[int] = None, height: Optional[int] = None,
-                  placeholder_url: Optional[str] = None) -> str:
+    def image_url(self, width: int | None = None, height: int | None = None,
+                  placeholder_url: str | None = None) -> str:
         """A placeholder image URL. Nothing is downloaded."""
         w = width or self.random_element((160, 320, 640, 800, 1024, 1280))
         h = height or self.random_element((120, 240, 480, 600, 768, 960))

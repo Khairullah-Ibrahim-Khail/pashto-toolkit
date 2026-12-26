@@ -13,7 +13,7 @@ No third-party dependency; the generator core lives in :mod:`.core`.
     english.name()                  # 'Tahir Dawlatzai'
 """
 
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, List, Type
 
 from .core import BaseProvider, Generator, UnknownFormatter
 from .providers import (
@@ -55,7 +55,7 @@ __all__ = [
 ]
 
 
-def PashtoFaker(locale: str = DEFAULT_LOCALE, seed: Optional[int] = None) -> Generator:
+def PashtoFaker(locale: str = DEFAULT_LOCALE, seed: int | None = None) -> Generator:
     """Return a generator with every Afghanistan provider for ``locale``.
 
     :param locale: ``"pa_AF"`` (Pashto script) or ``"en_AF"`` (transliteration).

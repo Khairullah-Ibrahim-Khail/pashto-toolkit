@@ -7,7 +7,7 @@ import tarfile
 import zipfile
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Sequence, Tuple
 
 from ...core import BaseProvider
 
@@ -44,7 +44,7 @@ class Provider(BaseProvider):
     def _rows(
         self,
         num_rows: int,
-        data_columns: Optional[Sequence[Tuple[str, str]]],
+        data_columns: Sequence[Tuple[str, str]] | None,
     ) -> List[Dict[str, Any]]:
         columns = tuple(data_columns) if data_columns else DEFAULT_COLUMNS
         return [
@@ -55,18 +55,18 @@ class Provider(BaseProvider):
     # --- JSON -------------------------------------------------------------
     def json(
         self,
-        data_columns: Optional[Sequence[Tuple[str, str]]] = None,
+        data_columns: Sequence[Tuple[str, str]] | None = None,
         num_rows: int = 10,
-        indent: Optional[int] = None,
+        indent: int | None = None,
     ) -> str:
         """A JSON array of records."""
         return _json.dumps(self._rows(num_rows, data_columns), cls=_Encoder, indent=indent, ensure_ascii=False)
 
     def json_bytes(
         self,
-        data_columns: Optional[Sequence[Tuple[str, str]]] = None,
+        data_columns: Sequence[Tuple[str, str]] | None = None,
         num_rows: int = 10,
-        indent: Optional[int] = None,
+        indent: int | None = None,
     ) -> bytes:
         return self.json(data_columns, num_rows, indent).encode("utf-8")
 
@@ -74,7 +74,7 @@ class Provider(BaseProvider):
     def dsv(
         self,
         dialect: str = "excel",
-        data_columns: Optional[Sequence[Tuple[str, str]]] = None,
+        data_columns: Sequence[Tuple[str, str]] | None = None,
         num_rows: int = 10,
         include_row_ids: bool = False,
         delimiter: str = ",",
@@ -103,7 +103,7 @@ class Provider(BaseProvider):
 
     def fixed_width(
         self,
-        data_columns: Optional[Sequence[Tuple[str, str]]] = None,
+        data_columns: Sequence[Tuple[str, str]] | None = None,
         num_rows: int = 10,
         align: str = "left",
         width: int = 22,
@@ -120,7 +120,7 @@ class Provider(BaseProvider):
     # --- XML --------------------------------------------------------------
     def xml(
         self,
-        data_columns: Optional[Sequence[Tuple[str, str]]] = None,
+        data_columns: Sequence[Tuple[str, str]] | None = None,
         num_rows: int = 10,
         root: str = "records",
         record: str = "record",
@@ -143,7 +143,7 @@ class Provider(BaseProvider):
         uncompressed_size: int = 65536,
         num_files: int = 1,
         min_file_size: int = 4096,
-        compression: Optional[str] = None,
+        compression: str | None = None,
     ) -> bytes:
         """A real ZIP archive, returned as bytes."""
         sizes = self._file_sizes(uncompressed_size, num_files, min_file_size)
@@ -153,7 +153,7 @@ class Provider(BaseProvider):
             raise ValueError(f"Unknown compression {compression!r}. Expected one of {sorted(k for k in modes if k)}.")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", compression=modes[compression]) as archive:
-            for name, size in zip(self._unique_names(len(sizes)), sizes):
+            for name, size in zip(self._unique_names(len(sizes)), sizes, strict=True):
                 # writestr(name, ...) would stamp each entry with the current
                 # local time, so two calls either side of a second boundary
                 # produced different bytes under the same seed.
@@ -167,7 +167,7 @@ class Provider(BaseProvider):
         uncompressed_size: int = 65536,
         num_files: int = 1,
         min_file_size: int = 4096,
-        compression: Optional[str] = None,
+        compression: str | None = None,
     ) -> bytes:
         """A real TAR archive, returned as bytes."""
         modes = {None: "w", "gzip": "w:gz", "bzip2": "w:bz2", "lzma": "w:xz"}
@@ -176,7 +176,7 @@ class Provider(BaseProvider):
         sizes = self._file_sizes(uncompressed_size, num_files, min_file_size)
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode=modes[compression]) as archive:
-            for name, size in zip(self._unique_names(len(sizes)), sizes):
+            for name, size in zip(self._unique_names(len(sizes)), sizes, strict=True):
                 payload = self.generator.format("binary", length=size)
                 info = tarfile.TarInfo(name=name)
                 info.size = len(payload)
@@ -215,9 +215,9 @@ class Provider(BaseProvider):
     # --- time series ------------------------------------------------------
     def time_series(
         self,
-        start_date: Union[str, date] = "-30d",
-        end_date: Union[str, date] = "now",
-        precision: Optional[float] = None,
+        start_date: str | date = "-30d",
+        end_date: str | date = "now",
+        precision: float | None = None,
         num_points: int = 30,
     ) -> List[Tuple[datetime, float]]:
         """``num_points`` evenly spaced ``(timestamp, value)`` pairs."""

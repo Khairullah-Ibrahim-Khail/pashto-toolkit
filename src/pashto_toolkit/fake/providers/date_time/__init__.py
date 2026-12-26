@@ -3,12 +3,12 @@
 from datetime import date, datetime, timedelta
 from datetime import time as _time
 from datetime import timezone as _timezone
-from typing import Optional, Sequence, Union
+from typing import Sequence
 
 from ...core import BaseProvider, date_between, datetime_between
 from ...solar import to_solar
 
-DateLike = Union[date, datetime]
+DateLike = date | datetime
 
 
 class Provider(BaseProvider):
@@ -145,7 +145,7 @@ class Provider(BaseProvider):
     def time_object(self) -> _time:
         return _time(self.random_int(0, 23), self.random_int(0, 59), self.random_int(0, 59))
 
-    def time_delta(self, end_datetime: Optional[datetime] = None) -> timedelta:
+    def time_delta(self, end_datetime: datetime | None = None) -> timedelta:
         """A duration between zero and the distance to ``end_datetime``."""
         limit = int((end_datetime - datetime.now()).total_seconds()) if end_datetime else 365 * 24 * 3600
         return timedelta(seconds=self.random_int(0, abs(limit)))

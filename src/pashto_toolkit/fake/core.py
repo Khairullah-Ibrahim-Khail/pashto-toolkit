@@ -9,7 +9,7 @@ import random as _random
 import re
 import string
 from datetime import date, datetime, timedelta
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Type, TypeVar, Union
+from typing import Any, Callable, Dict, Iterable, List, Sequence, Type, TypeVar
 
 T = TypeVar("T")
 
@@ -70,21 +70,21 @@ class BaseProvider:
         """Older name for :meth:`random_digit_not_zero`."""
         return self.random_digit_not_zero()
 
-    def random_digit_not_null_or_empty(self) -> Union[int, str]:
+    def random_digit_not_null_or_empty(self) -> int | str:
         """Older name for :meth:`random_digit_not_zero_or_empty`."""
         return self.random_digit_not_zero_or_empty()
 
     def random_digit_above_two(self) -> int:
         return self.generator.random.randint(2, 9)
 
-    def random_digit_or_empty(self) -> Union[int, str]:
+    def random_digit_or_empty(self) -> int | str:
         """A digit half the time, an empty string the rest."""
         return self.random_digit() if self.generator.random.random() < 0.5 else ""
 
-    def random_digit_not_zero_or_empty(self) -> Union[int, str]:
+    def random_digit_not_zero_or_empty(self) -> int | str:
         return self.random_digit_not_zero() if self.generator.random.random() < 0.5 else ""
 
-    def random_number(self, digits: Optional[int] = None, fix_len: bool = False) -> int:
+    def random_number(self, digits: int | None = None, fix_len: bool = False) -> int:
         """A number of ``digits`` digits; ``fix_len`` forbids a leading zero."""
         if digits is None:
             digits = self.random_int(1, 9)
@@ -105,11 +105,11 @@ class BaseProvider:
     def random_lowercase_letter(self) -> str:
         return self.generator.random.choice(string.ascii_lowercase)
 
-    def random_choices(self, elements: Sequence[T], length: Optional[int] = None) -> List[T]:
+    def random_choices(self, elements: Sequence[T], length: int | None = None) -> List[T]:
         """Pick with replacement, so values may repeat."""
         return self.random_elements(elements, length=1 if length is None else length, unique=False)
 
-    def random_sample(self, elements: Sequence[T], length: Optional[int] = None) -> List[T]:
+    def random_sample(self, elements: Sequence[T], length: int | None = None) -> List[T]:
         """Pick without replacement, so values are distinct."""
         pool = list(elements)
         return self.random_elements(pool, length=len(pool) if length is None else length, unique=True)
@@ -119,8 +119,8 @@ class BaseProvider:
         number: int = 10,
         le: bool = False,
         ge: bool = False,
-        min: Optional[int] = None,
-        max: Optional[int] = None,
+        min: int | None = None,
+        max: int | None = None,
     ) -> int:
         """Jitter ``number`` by up to 40%, optionally clamped to one side."""
         if le and ge:
@@ -191,14 +191,14 @@ class Generator:
     #: because ``locale`` is itself a formatter, from the misc provider.
     current_locale: str
 
-    def __init__(self, locale: str = "pa_AF", seed: Optional[int] = None) -> None:
+    def __init__(self, locale: str = "pa_AF", seed: int | None = None) -> None:
         self.current_locale = locale
         self.random = _random.Random(seed)
         self._formatters: Dict[str, Callable[..., Any]] = {}
         self._providers: List[BaseProvider] = []
 
     # --- provider registration -------------------------------------------
-    def add_provider(self, provider: Union[BaseProvider, Type[BaseProvider]]) -> BaseProvider:
+    def add_provider(self, provider: BaseProvider | Type[BaseProvider]) -> BaseProvider:
         """Register a provider instance or class and expose its formatters.
 
         Every public method becomes a formatter, including the helpers from
@@ -227,7 +227,7 @@ class Generator:
         return name in self._formatters
 
     # --- use --------------------------------------------------------------
-    def seed(self, seed: Optional[int] = None) -> "Generator":
+    def seed(self, seed: int | None = None) -> "Generator":
         """Reseed the generator. Returns self so calls can be chained."""
         self.random.seed(seed)
         return self

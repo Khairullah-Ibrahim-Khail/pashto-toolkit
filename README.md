@@ -33,7 +33,7 @@ fake.city()                           # 'Tarinkot'
 pip install pashto-toolkit
 ```
 
-Python 3.9 or newer. There are no runtime dependencies — the generator, the
+Python 3.10 or newer. There are no runtime dependencies — the generator, the
 check-digit algorithms and all the data are part of the package.
 
 ## Why this exists

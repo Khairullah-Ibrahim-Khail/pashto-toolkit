@@ -1,6 +1,6 @@
 """Base lorem provider: words, sentences and paragraphs from a word list."""
 
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Sequence
 
 from ...core import BaseProvider
 
@@ -15,8 +15,8 @@ class Provider(BaseProvider):
 
     def get_words_list(
         self,
-        part_of_speech: Optional[str] = None,
-        ext_word_list: Optional[Sequence[str]] = None,
+        part_of_speech: str | None = None,
+        ext_word_list: Sequence[str] | None = None,
     ) -> List[str]:
         """The word pool to draw from.
 
@@ -31,14 +31,14 @@ class Provider(BaseProvider):
             return list(self.parts_of_speech[part_of_speech])
         return list(self.word_list)
 
-    def word(self, part_of_speech: Optional[str] = None, ext_word_list: Optional[Sequence[str]] = None) -> str:
+    def word(self, part_of_speech: str | None = None, ext_word_list: Sequence[str] | None = None) -> str:
         return self.words(1, ext_word_list, part_of_speech)[0]
 
     def words(
         self,
         nb: int = 3,
-        ext_word_list: Optional[Sequence[str]] = None,
-        part_of_speech: Optional[str] = None,
+        ext_word_list: Sequence[str] | None = None,
+        part_of_speech: str | None = None,
         unique: bool = False,
     ) -> List[str]:
         pool = self.get_words_list(part_of_speech, ext_word_list)
@@ -48,8 +48,8 @@ class Provider(BaseProvider):
         self,
         nb_words: int = 6,
         variable_nb_words: bool = True,
-        ext_word_list: Optional[Sequence[str]] = None,
-        part_of_speech: Optional[str] = None,
+        ext_word_list: Sequence[str] | None = None,
+        part_of_speech: str | None = None,
     ) -> str:
         if nb_words <= 0:
             return ""
@@ -59,14 +59,14 @@ class Provider(BaseProvider):
         words[0] = words[0].title()
         return self.word_connector.join(words) + self.sentence_punctuation
 
-    def sentences(self, nb: int = 3, ext_word_list: Optional[Sequence[str]] = None) -> List[str]:
+    def sentences(self, nb: int = 3, ext_word_list: Sequence[str] | None = None) -> List[str]:
         return [self.sentence(ext_word_list=ext_word_list) for _ in range(nb)]
 
     def paragraph(
         self,
         nb_sentences: int = 3,
         variable_nb_sentences: bool = True,
-        ext_word_list: Optional[Sequence[str]] = None,
+        ext_word_list: Sequence[str] | None = None,
     ) -> str:
         if nb_sentences <= 0:
             return ""
@@ -74,10 +74,10 @@ class Provider(BaseProvider):
             nb_sentences = self._vary(nb_sentences)
         return " ".join(self.sentences(nb_sentences, ext_word_list=ext_word_list))
 
-    def paragraphs(self, nb: int = 3, ext_word_list: Optional[Sequence[str]] = None) -> List[str]:
+    def paragraphs(self, nb: int = 3, ext_word_list: Sequence[str] | None = None) -> List[str]:
         return [self.paragraph(ext_word_list=ext_word_list) for _ in range(nb)]
 
-    def text(self, max_nb_chars: int = 200, ext_word_list: Optional[Sequence[str]] = None) -> str:
+    def text(self, max_nb_chars: int = 200, ext_word_list: Sequence[str] | None = None) -> str:
         """Text of at most ``max_nb_chars`` characters, ending on a sentence."""
         if max_nb_chars < 5:
             raise ValueError("text() needs at least 5 characters")

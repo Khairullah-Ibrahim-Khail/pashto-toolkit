@@ -2,7 +2,7 @@
 
 import random as _std_random
 import re
-from typing import List, Optional, Sequence
+from typing import List, Sequence
 
 from ...core import BaseProvider
 
@@ -219,8 +219,8 @@ class Provider(BaseProvider):
     def nic_handles(self, count: int = 1, suffix: str = "AF") -> List[str]:
         return [self.nic_handle(suffix) for _ in range(count)]
 
-    def dga(self, year: Optional[int] = None, month: Optional[int] = None, day: Optional[int] = None,
-            tld: Optional[str] = None, length: int = 12) -> str:
+    def dga(self, year: int | None = None, month: int | None = None, day: int | None = None,
+            tld: str | None = None, length: int = 12) -> str:
         """A domain-generation-algorithm style name, seeded by a date.
 
         Used to produce look-alike malicious domains for detection testing.

@@ -1,6 +1,6 @@
 """Whole-person records, assembled from the other providers."""
 
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, Sequence
 
 from ...core import BaseProvider
 from ...types import SexLiteral
@@ -21,7 +21,7 @@ class Provider(BaseProvider):
     def blood_group(self) -> str:
         return self.random_element(self.blood_groups)
 
-    def _sex(self, sex: Optional[SexLiteral]) -> SexLiteral:
+    def _sex(self, sex: SexLiteral | None) -> SexLiteral:
         return sex if sex in ("M", "F") else self.random_element(("M", "F"))
 
     def _name_for(self, sex: SexLiteral) -> str:
@@ -42,7 +42,7 @@ class Provider(BaseProvider):
         domain = self.generator.format("free_email_domain")
         return {"name": name, "username": username, "mail": f"{username}@{domain}"}
 
-    def simple_profile(self, sex: Optional[SexLiteral] = None) -> Dict[str, Any]:
+    def simple_profile(self, sex: SexLiteral | None = None) -> Dict[str, Any]:
         """A small record: username, name, sex, address, mail, birthdate."""
         chosen = self._sex(sex)
         identity = self._identity(chosen)
@@ -55,7 +55,7 @@ class Provider(BaseProvider):
             "birthdate": self.generator.format("date_of_birth"),
         }
 
-    def profile(self, fields: Optional[Sequence[str]] = None, sex: Optional[SexLiteral] = None) -> Dict[str, Any]:
+    def profile(self, fields: Sequence[str] | None = None, sex: SexLiteral | None = None) -> Dict[str, Any]:
         """A full record. ``fields`` selects a subset, in the order given."""
         chosen = self._sex(sex)
         identity = self._identity(chosen)
