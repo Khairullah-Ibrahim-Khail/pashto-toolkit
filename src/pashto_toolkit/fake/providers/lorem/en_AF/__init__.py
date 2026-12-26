@@ -4,7 +4,7 @@ from .. import Provider as LoremProvider
 class Provider(LoremProvider):
     """Lorem provider for Afghanistan (``en_AF``).
 
-    ``en_AF`` is the English-transliteration locale, so its filler text is
+    ``en_AF`` is the Latin-script locale, so its filler text is
     English. The Pashto word list lives in ``ps_AF``.
     """
 

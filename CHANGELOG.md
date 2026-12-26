@@ -1,8 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- New test: every Pashto-script data entry is NFC Unicode, with no unassigned code points, no control or format characters other than the zero-width non-joiner, and no Arabic presentation forms. The 0.1.0 data pass it unchanged.
+- Documentation describes `en_AF` as Latin script with common Afghan English spellings, not a transliteration scheme.
+
 ## 0.1.0
 
-First release: Afghan test data in Pashto script (`ps_AF`) and Latin transliteration (`en_AF`), with **no runtime dependencies**.
+First release: Afghan test data in Pashto script (`ps_AF`) and Latin script with common Afghan English spellings (`en_AF`), with **no runtime dependencies**.
 
 - 25 provider types (18 with Afghan data per locale, 7 language-independent) and 288 formatters per locale.
 - Own generator core: seeded RNG, provider registration and dispatch, `{{token}}` template expansion, and `numerify`/`lexify`/`bothify` placeholder expansion.

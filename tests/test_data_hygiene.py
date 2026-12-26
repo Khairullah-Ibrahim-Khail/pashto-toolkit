@@ -369,3 +369,28 @@ def test_pashto_jobs_are_occupations_not_conditions():
     jobs = provider_class("job", "ps_AF").jobs
     offenders = [job for job in jobs if job.endswith(("والی", "والۍ", "توب", "تیا"))]
     assert not offenders, f"abstract nouns in the job list, not occupations: {offenders}"
+
+
+@pytest.mark.parametrize("provider_type", PROVIDER_TYPES)
+def test_pashto_data_is_clean_unicode(provider_type):
+    """Every Pashto-script table entry is valid, normalised Unicode.
+
+    Text is in NFC; it holds no unassigned code points, no control or
+    invisible format characters other than the zero-width non-joiner
+    (U+200C), and no Arabic presentation forms (U+FB50-U+FDFF,
+    U+FE70-U+FEFF), which look right but break searching and sorting.
+    """
+    import unicodedata
+
+    offenders = []
+    for attr, entries in _tables(provider_type, "ps_AF"):
+        for entry in entries:
+            if unicodedata.normalize("NFC", entry) != entry:
+                offenders.append(f"{provider_type}.{attr}: {entry!r} is not NFC")
+            for char in entry:
+                category = unicodedata.category(char)
+                code = ord(char)
+                if category == "Cn" or (category in ("Cc", "Cf") and char != "\u200c") \
+                        or 0xFB50 <= code <= 0xFDFF or 0xFE70 <= code <= 0xFEFF:
+                    offenders.append(f"{provider_type}.{attr}: {entry!r} has U+{code:04X}")
+    assert not offenders, "invalid Unicode:\n" + "\n".join(offenders[:10])

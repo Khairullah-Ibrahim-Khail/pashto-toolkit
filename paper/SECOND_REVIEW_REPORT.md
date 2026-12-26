@@ -1,7 +1,7 @@
 # Second review: correction report
 
 Manuscript: *Pashto Faker: A Dependency-Free Synthetic Data Generator for the Pashto Language*, v0.1.0.
-The revised PDF is `paper/Pashto_Faker_paper_DRAFT.pdf` (28 pages). The page numbers below refer to that PDF.
+The revised PDF is `paper/Pashto_Faker_Synthetic_Data_Generator_for_Pashto.pdf` (28 pages). The page numbers below refer to that PDF.
 The locale identifiers `ps_AF` and `en_AF` are unchanged.
 
 ## Deliverable 1: Correction report
@@ -64,7 +64,7 @@ Run on the GeoNames file used for the build:
 
 ## Deliverable 2: Revised manuscript
 
-- `paper/latex/paper.tex` and `paper/references.bib`; the PDF is `paper/Pashto_Faker_paper_DRAFT.pdf`.
+- `paper/latex/paper.tex` and `paper/references.bib`; the PDF is `paper/Pashto_Faker_Synthetic_Data_Generator_for_Pashto.pdf`.
 - Nothing was removed. Every table, figure, citation and number from the previous version is still there. The additions are:
   - one table;
   - two references (COD-AB, Landinfo);

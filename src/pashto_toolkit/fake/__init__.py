@@ -9,7 +9,7 @@ No third-party dependency; the generator core lives in :mod:`.core`.
     fake.province()                 # 'کندهار'
     fake.afghan_id()                # '6768-223-117-276'
 
-    english = PashtoFaker("en_AF")  # Latin transliteration
+    english = PashtoFaker("en_AF")  # Latin script
     english.name()                  # 'Tahir Dawlatzai'
 """
 
@@ -59,7 +59,7 @@ __all__ = [
 def PashtoFaker(locale: str = DEFAULT_LOCALE, seed: int | None = None) -> Generator:
     """Return a generator with every Afghanistan provider for ``locale``.
 
-    :param locale: ``"ps_AF"`` (Pashto script) or ``"en_AF"`` (transliteration).
+    :param locale: ``"ps_AF"`` (Pashto script) or ``"en_AF"`` (Latin script).
     :param seed: seeds the generator, so a run is reproducible.
     """
     locale = canonical_locale(locale)

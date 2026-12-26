@@ -4,10 +4,10 @@ from .. import Provider as PersonProvider
 from ..names import FAMILY_NAMES, FEMALE_FIRST_NAMES, MALE_FIRST_NAMES, column
 
 """
-Afghanistan locale in English transliteration (en_AF)
+Afghanistan locale in Latin script (en_AF)
 
-This package provides Pashto personal names written in English
-transliteration: male and female first names, last names, prefixes and
+This package provides Pashto personal names in Latin script, in
+common Afghan English spellings: male and female first names, last names, prefixes and
 suffixes. Persian/Dari names are deliberately left out.
 """
 

@@ -7,7 +7,7 @@ _KABUL = _CITY + streets("en_AF", KABUL_STREETS)
 
 
 class Provider(AddressProvider):
-    """Afghan addresses in Latin transliteration.
+    """Afghan addresses in Latin script.
 
     Provinces, capitals and districts come from the table shared with
     ``ps_AF``, so both locales describe the same places. Every address is

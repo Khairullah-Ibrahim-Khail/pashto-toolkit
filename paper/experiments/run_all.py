@@ -542,6 +542,10 @@ def e14_faker_coherence():
     record("E14_faker_coherence", **out)
 
 
+#: Index of the E15 record shown in the paper's form figure.
+FIGURE_RECORD = 145
+
+
 def e15_rendering():
     """Render generated ps_AF records in a real browser form and measure what a tester would check.
 
@@ -612,8 +616,11 @@ document.getElementById("out").textContent = JSON.stringify(res);
                          capture_output=True, text=True, timeout=180).stdout
     m = re.search(r'<pre id="out" dir="ltr">(.*?)</pre>', dom, re.S)
     res = json.loads(html.unescape(m.group(1))) if m else {"error": "no result in DOM"}
-    # one record, alone, as the figure
-    (work / "one.html").write_text(page.replace("".join(form(i, r) for i, r in enumerate(rows)), form(0, rows[0]))
+    # one record, alone, as the figure: record 146 of 500 (index 145), a rural
+    # Paktika address chosen by the author from the generated records
+    shown = FIGURE_RECORD
+    (work / "one.html").write_text(page.replace("".join(form(i, r) for i, r in enumerate(rows)),
+                                                form(shown, rows[shown]))
                                    .replace('<pre id="out" dir="ltr"></pre>', ""), encoding="utf-8")
     fig = HERE.parent / "latex" / "figures" / "form.png"
     subprocess.run(common + ["--force-device-scale-factor=2", "--window-size=470,250",

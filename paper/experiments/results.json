@@ -16,7 +16,7 @@
       "phonenumbers": "9.0.46",
       "jdatetime": "6.1.1"
     },
-    "git_commit": "c6bee3f"
+    "git_commit": "871f7ac"
   },
   "experiments": {
     "E1_locale_coverage": {
@@ -316,29 +316,29 @@
     "E9_performance": {
       "calls_per_second": {
         "Pashto Faker ps_AF": {
-          "name": 489050,
-          "address": 130065,
-          "phone_number": 188998
+          "name": 448733,
+          "address": 119920,
+          "phone_number": 198765
         },
         "Pashto Faker en_AF": {
-          "name": 451269,
-          "address": 181969,
-          "phone_number": 212707
+          "name": 320404,
+          "address": 165948,
+          "phone_number": 210703
         },
         "Faker en_US": {
-          "name": 125705,
-          "address": 27979,
-          "phone_number": 95413
+          "name": 120465,
+          "address": 27132,
+          "phone_number": 94135
         },
         "Faker fa_IR": {
-          "name": 158403,
-          "address": 24152,
-          "phone_number": 147275
+          "name": 153098,
+          "address": 23706,
+          "phone_number": 148649
         }
       },
       "process_start_plus_import_seconds": {
-        "pashto_toolkit": 0.028,
-        "faker": 0.123
+        "pashto_toolkit": 0.027,
+        "faker": 0.118
       }
     },
     "E10_inventory": {

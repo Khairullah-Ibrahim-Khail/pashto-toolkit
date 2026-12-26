@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25658400.svg)](https://doi.org/10.5281/zenodo.25658400)
 
-Realistic Afghan test data, in Pashto script and in Latin transliteration.
+Realistic Afghan test data, in Pashto script and in Latin script with common Afghan English spellings.
 
 No dependencies. Nothing to configure. Seed it and a run repeats exactly.
 
@@ -19,7 +19,7 @@ fake.bank_name()                      # 'د افغانستان بانک'
 fake.pricetag()                       # '103 ؋'
 ```
 
-The same data transliterated, for systems that cannot store Pashto script:
+The same data in Latin script, for systems that cannot store Pashto script:
 
 ```python
 fake = PashtoFaker("en_AF")
@@ -56,7 +56,7 @@ Tazkira numbers.
 
 | | `ps_AF` | `en_AF` |
 |---|---|---|
-| Script | Pashto, Arabic script | Latin transliteration |
+| Script | Pashto, Arabic script | Latin script, common Afghan English spellings |
 | For | Afghan-facing systems, Pashto UI, right-to-left rendering | systems that cannot store Pashto script, logs, URLs, legacy databases |
 
 `ps` is the ISO 639-1 code for Pashto. Early development versions called
@@ -313,7 +313,7 @@ pashto_toolkit/
         ├── person/
         │   ├── __init__.py   the base provider
         │   ├── ps_AF/        Pashto data
-        │   └── en_AF/        transliterated data
+        │   └── en_AF/        Latin-script data
         ├── person/names.py     every name as a (Latin, Pashto) pair
         ├── address/
         │   ├── afghanistan.py  provinces, capitals, districts and streets,
