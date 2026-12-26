@@ -17,7 +17,7 @@ class Provider(LoremProvider):
         "baby", "back", "bad", "bag", "balance", "ball", "bank", "base", "basis", "become",
         "before", "begin", "behind", "believe", "benefit", "best", "better", "between",
         "beyond", "big", "bill", "bird", "bit", "black", "block", "blood", "blue", "board",
-        "body", "book", "border", "both", "box", "boy", "branch", "bread", "break", "bridge",
+        "body", "book", "bowl", "both", "box", "boy", "branch", "bread", "break", "bridge",
         "bring", "broad", "brother", "budget", "build", "business", "but", "buy", "call",
         "camp", "capital", "car", "care", "carry", "case", "catch", "cause", "center",
         "central", "century", "certain", "chair", "chance", "change", "chapter", "charge",

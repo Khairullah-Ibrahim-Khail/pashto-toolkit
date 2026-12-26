@@ -19,13 +19,15 @@ def _mobile_formats():
 def _landline_formats():
     out = []
     for code in _AREA_CODES:
-        out.append(f"+93 {code} ### ####")
-        out.append(f"0{code} ### ####")
+        out.append(f"+93 {code} $## ####")
+        out.append(f"0{code} $## ####")
     return tuple(out)
 
 
 # Every Afghan national significant number is nine digits, mobile or landline:
-# a two-digit network or area code and seven more digits. Each number appears
+# a two-digit network or area code and seven more digits. A landline
+# subscriber number never starts with 0 or 1 (the 0 is the trunk prefix), so
+# its first digit is 2-9, as in libphonenumber's fixed-line pattern. Each number appears
 # in national (0...) and international (+93 ...) form.
 
 

@@ -1,3 +1,4 @@
+import math
 from decimal import Decimal
 from typing import Any, Sequence, Tuple
 
@@ -18,16 +19,51 @@ def inside(lat: float, lon: float, polygon: Sequence[Tuple[float, float]]) -> bo
     return result
 
 
+def distance_to_edge_km(lat: float, lon: float, polygon: Sequence[Tuple[float, float]]) -> float:
+    """Approximate distance in km from (lat, lon) to the nearest edge of ``polygon``.
+
+    Longitude is scaled by cos(latitude), which is accurate to well under 1%
+    across Afghanistan's span of latitude.
+    """
+    k = math.cos(math.radians(lat))
+    best = float("inf")
+    j = len(polygon) - 1
+    for i in range(len(polygon)):
+        ay, ax = polygon[j][0], polygon[j][1] * k
+        by, bx = polygon[i][0], polygon[i][1] * k
+        px, py = lon * k, lat
+        dx, dy = bx - ax, by - ay
+        t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy or 1.0)
+        t = max(0.0, min(1.0, t))
+        best = min(best, math.hypot(px - ax - t * dx, py - ay - t * dy))
+        j = i
+    return best * 111.2
+
+
 class Provider(GeoProvider):
     """Coordinates inside Afghanistan.
 
     Points are drawn uniformly from the bounding box and kept only if they
-    fall inside the border, so every one is on Afghan territory.
+    fall inside ``outline`` and at least ``edge_margin_km`` from its edge.
+
+    The outline follows Natural Earth's admin-0 data, which draws lines of
+    de facto administration. In the east and south that line is the Durand
+    Line (in Pashto فرضي کرښه, "the imaginary line"), which Afghanistan has
+    never recognised; the outline is used only to
+    keep generated points within the area Afghanistan administers, and makes
+    no claim about where the country ends.
+
+    The outline is simplified, and Natural Earth's detailed 1:10m line lies at
+    most 5.9 km inside it, so the 7 km margin keeps every point within the
+    detailed outline too (checked in paper/experiments/run_all.py, E5).
     """
 
-    #: Afghanistan's border as (latitude, longitude) vertices, simplified from
-    #: Natural Earth's 1:50m admin-0 boundaries (public domain).
-    border = (
+    #: Minimum distance, in km, between a generated point and the outline.
+    edge_margin_km = 7.0
+
+    #: Outline of Afghanistan as (latitude, longitude) vertices, simplified
+    #: from Natural Earth's 1:50m admin-0 data (public domain).
+    outline = (
         (37.348, 66.522), (37.371, 66.828), (37.335, 67.069), (37.235, 67.196),
         (37.210, 67.320), (37.267, 67.517), (37.227, 67.700), (37.064, 67.834),
         (36.950, 68.068), (37.013, 68.261), (37.138, 68.387), (37.334, 68.912),
@@ -68,14 +104,15 @@ class Provider(GeoProvider):
     )
 
     def _local_point(self) -> Tuple[Decimal, Decimal]:
-        lats = [lat for lat, _ in self.border]
-        lons = [lon for _, lon in self.border]
+        lats = [lat for lat, _ in self.outline]
+        lons = [lon for _, lon in self.outline]
         lat_lo, lat_hi = int(min(lats) * 1_000_000), int(max(lats) * 1_000_000)
         lon_lo, lon_hi = int(min(lons) * 1_000_000), int(max(lons) * 1_000_000)
         while True:
             lat = self.random_int(lat_lo, lat_hi)
             lon = self.random_int(lon_lo, lon_hi)
-            if inside(lat / 1_000_000, lon / 1_000_000, self.border):
+            y, x = lat / 1_000_000, lon / 1_000_000
+            if inside(y, x, self.outline) and distance_to_edge_km(y, x, self.outline) >= self.edge_margin_km:
                 return Decimal(lat).scaleb(-6), Decimal(lon).scaleb(-6)
 
     def local_latlng(self, *args: Any, **kwargs: Any) -> Tuple[str, str]:

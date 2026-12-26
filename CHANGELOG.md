@@ -23,7 +23,7 @@ Code:
 - `passport_dates()` and `passport_full()` raised `ValueError` when the issue date was 29 February (about one call in 1,600).
 - Passport validity came from a US rule and ran 1 to 9 years. Afghan passports run 5 or 10 years, a minor's 5. Numbers now begin with P (since 2018) or O (before). The passport provider's private copy of the name lists was removed; holders come from the person provider.
 - `passport_gender(seed=...)` reseeded the whole generator; it now uses a private generator for that call.
-- `local_latlng()` drew from a rectangle, about half of which lies in Iran, Pakistan, Tajikistan, Uzbekistan or Turkmenistan. It now samples inside Afghanistan's border, simplified from Natural Earth (public domain).
+- `local_latlng()` drew from a rectangle, about half of which lay outside Afghanistan. It now samples inside Afghanistan's outline (simplified from Natural Earth, public domain) and at least 7 km from its edge. The outline follows Natural Earth's de facto lines; in the east and south that is the Durand Line (فرضي کرښه, "the imaginary line"), which Afghanistan has never recognised.
 - ISBNs used groups 0 and 969 (Pakistan) and 979-0, which is reserved for printed music. They now use Afghanistan's group, 978-9936, split at the published registrant ranges. `sbn9()` had the wrong check character.
 - `month_name()` looked the solar month up by Gregorian month number, so January came out as Hamal. It now converts the date.
 - Postcodes were five digits; Afghan postcodes are four.

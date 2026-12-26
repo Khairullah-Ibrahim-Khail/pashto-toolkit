@@ -173,16 +173,17 @@ def test_passport_gender_seed_does_not_reset_the_generator():
     ("Peshawar", 34.01, 71.58, False), ("Quetta", 30.18, 67.00, False), ("Mashhad", 36.30, 59.60, False),
     ("Dushanbe", 38.56, 68.79, False), ("Termez", 37.22, 67.28, False),
 ])
-def test_the_border_polygon(place, lat, lon, expected):
-    assert inside(lat, lon, provider_class("geo", "en_AF").border) is expected, place
+def test_the_outline_polygon(place, lat, lon, expected):
+    """The outline follows Natural Earth's de facto lines (the Durand Line, فرضي کرښه, in the east and south)."""
+    assert inside(lat, lon, provider_class("geo", "en_AF").outline) is expected, place
 
 
 def test_local_latlng_is_inside_afghanistan(fake):
     """It drew from a rectangle, about half of which is in neighbouring countries."""
-    border = provider_class("geo", "en_AF").border
+    outline = provider_class("geo", "en_AF").outline
     for _ in range(N):
         lat, lon = fake.local_latlng()
-        assert inside(float(lat), float(lon), border), (lat, lon)
+        assert inside(float(lat), float(lon), outline), (lat, lon)
 
 
 # --- calendar ----------------------------------------------------------------------
@@ -365,3 +366,23 @@ def test_final_i_is_written_with_ye_with_dots():
     names = set(provider_class("person", "pa_AF").pashto_male_first_names)
     assert {"سامي", "زکي", "صافي", "ولي"} <= names
     assert not names & {"سامی", "زکی", "صافی", "ولی"}
+
+
+# --- found by the paper experiments (independent validators) -------------------------
+def test_landline_subscriber_number_never_starts_with_0_or_1(fake):
+    """libphonenumber's Afghan fixed-line pattern requires a first subscriber digit of 2-9."""
+    for _ in range(3000):
+        digits = re.sub(r"\D", "", fake.phone_number())
+        national = digits[2:] if digits.startswith("93") else digits[1:]
+        if not national.startswith("7"):
+            assert national[2] in "23456789", national
+
+
+def test_local_points_keep_a_margin_from_the_outline_edge():
+    from pashto_toolkit.fake.providers.geo.en_AF import Provider as Geo
+    from pashto_toolkit.fake.providers.geo.en_AF import distance_to_edge_km
+
+    fake = PashtoFaker("en_AF", seed=5)
+    for _ in range(500):
+        lat, lon = map(float, fake.local_latlng())
+        assert distance_to_edge_km(lat, lon, Geo.outline) >= Geo.edge_margin_km

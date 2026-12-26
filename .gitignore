@@ -18,3 +18,5 @@ example.py
 example *.py
 example.ipynb
 *.csv
+# downloaded reference data (re-fetched by run_all.py)
+paper/experiments/data/

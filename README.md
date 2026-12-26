@@ -127,8 +127,11 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 - **`isbn13()`, `isbn10()`** — Afghanistan's own ISBN registration group,
   978-9936, split at the registrant ranges the ISBN agency publishes.
 - **`pricetag()`** — afghani, with the sign where Afghan prices put it.
-- **`local_latlng()`** — a coordinate inside Afghanistan's border, not just
-  inside its bounding box.
+- **`local_latlng()`** — a coordinate inside Afghanistan's outline, not just
+  inside its bounding box, and at least 7 km from the outline's edge. The
+  outline follows Natural Earth's de facto lines; in the east and south that
+  is the Durand Line (فرضي کرښه, "the imaginary line"), which Afghanistan
+  has never recognised.
 
 Every value with a check digit has a correct one: Luhn for IDs and card
 numbers, GS1 for EAN-8, EAN-13, UPC-A and UPC-E (computed on the expanded
