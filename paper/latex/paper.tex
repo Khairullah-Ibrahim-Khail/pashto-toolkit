@@ -85,13 +85,13 @@ Pashto \sep synthetic data \sep test data generation \sep data coherence \sep lo
 Nr. & Code metadata description & Please fill in this column\\
 \midrule
 C1 & Current code version & v0.1.0\\
-C2 & Permanent link to code/repository used for this code version & \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-faker}\\
+C2 & Permanent link to code/repository used for this code version & \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit}\\
 C3 & Permanent link to reproducible capsule & None\\
 C4 & Legal code license & MIT (code); bundled village names from GeoNames under CC BY 4.0\\
 C5 & Code versioning system used & git\\
 C6 & Software code languages, tools and services used & Python ($\geq$3.10)\\
 C7 & Compilation requirements, operating environments and dependencies & None at run time (Python standard library only); pytest and ruff for development\\
-C8 & If available, link to developer documentation/manual & \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-faker\#readme}\\
+C8 & If available, link to developer documentation/manual & \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit\#readme}\\
 C9 & Support email for questions & Ibrahimkhil975@gmail.com\\
 \bottomrule
 \end{tabularx}
@@ -530,6 +530,13 @@ do not reflect real frequencies, so such use should be evaluated case by case.
 \emph{Teachers} of programming and databases can use examples their students
 recognise.
 
+Pashto Faker is published in the \texttt{pashto-toolkit} repository, which
+is not only for Pashto Faker: it will also host the author's other Pashto
+language tools, beginning with the rule-based stemmer~\cite{ibrahimkhail2026stemmer},
+as separate components of one package. Each component keeps its own interface,
+so adding a tool does not change how Pashto Faker is used, and code written
+against this version keeps working.
+
 The library is built to grow. Adding a provider or a locale means adding data;
 the contribution rules, including the orthography, the Pashto-only name policy
 and the coherence rules, are documented and enforced by tests.
@@ -593,8 +600,8 @@ the code and run the experiments. The author reviewed and
 edited all content and takes full responsibility for it.
 
 \section*{Data availability}
-The software, its data, the experiment script and its results are available at
-\url{https://github.com/Khairullah-Ibrahim-Khail/pashto-faker}. The village
+Pashto Faker, its data, the experiment script and its results are available at
+\url{https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit}. The village
 names are from GeoNames (CC BY 4.0) and the postcode areas from Afghan Post.
 
 \bibliographystyle{elsarticle-num}
