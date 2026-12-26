@@ -104,11 +104,9 @@ Anything with a check digit gets a correct one. The algorithms are in
 
 ## Adding a locale
 
-The package is not limited to Afghanistan by design, only by what has been
-written. Pashto as written in Pakistan (`ps_PK`, Peshawar orthography) would
-be the obvious next one. A locale is a
-subpackage per provider type holding the data; the base providers supply the
-behaviour.
+This package is Afghan Pashto: Afghan data, written in the Afghan
+orthography. A locale is a subpackage per provider type holding the data;
+the base providers supply the behaviour.
 
 ## Pull requests
 
