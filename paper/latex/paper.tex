@@ -25,6 +25,14 @@
 \babelfont[pashto]{rm}[Scale=1.05]{Noto Naskh Arabic}
 \newcommand{\pa}[1]{\foreignlanguage{pashto}{#1}}
 
+% let tall tables share a page with text instead of floating alone
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
 \journal{SoftwareX}
 
 \begin{document}
@@ -177,7 +185,7 @@ one sub-package per locale. Every public method of a provider becomes a
 Because every provider draws from the one random stream, a seed reproduces a
 whole run.
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small,node distance=6mm and 8mm,
   box/.style={draw,rounded corners,align=center,minimum height=8mm,fill=#1},box/.default=white]
@@ -286,7 +294,7 @@ Durand Line (in Pashto \pa{فرضي کرښه}, ``the imaginary line''), which
 Afghanistan has never recognised. The outline only keeps generated points
 inside the administered area and makes no claim about where the country ends.
 
-\begin{table}[!htbp]
+\begin{table}[tbp]
 \centering\small
 \caption{Formatters specific to Pashto and Afghanistan (all available in both locales).}
 \label{tab:formatters}
@@ -313,6 +321,7 @@ Formatter & Output\\
 %% ------------------------------------------------------------------ 3
 \section{Illustrative examples}
 
+\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}
 from pashto_toolkit import PashtoFaker
 
@@ -322,6 +331,7 @@ fake.mobile_number(); fake.village()
 
 PashtoFaker("en_AF", seed=11).profile(...)  # the same person in Latin script
 \end{lstlisting}
+\end{minipage}
 
 Table~\ref{tab:example} shows the records these calls return, on every
 machine. The two columns are one person: the same name, sex, birth date, job,
@@ -333,7 +343,7 @@ e-mail address, exactly the input that exercises bidirectional
 rendering~\cite{uax9}. The serialisation formatters write such records as
 CSV, JSON, XML or fixed-width files for seeding databases.
 
-\begin{table}[!htbp]
+\begin{table}[tbp]
 \centering\small
 \caption{One person in both locales (seed 11).}
 \label{tab:example}
@@ -371,7 +381,7 @@ can be verified, not a national format. And the identity-number check digit
 is the library's own convention (Section~\ref{sec:limits}), so E2 confirms
 that it is computed correctly, not that it is the official scheme.
 
-\begin{table}[!htbp]
+\begin{table}[tbp]
 \centering\small
 \caption{Validity of generated values against independent tools (both locales; identical results).}
 \label{tab:validity}
@@ -402,7 +412,7 @@ checks of E2--E3 on the same records. Both were run on three versions of the
 library, recovered from its git history: the version before the independent
 audit, the version after it, and the current one (Fig.~\ref{fig:versions}).
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/versions.pdf}
 \caption{Validity (E12) and coherence (E11) of 20{,}000 records in three
@@ -437,7 +447,7 @@ narrow sense, since Faker draws each field independently by design; they show
 that coherence is not a default of the tools Pashto developers would otherwise
 use.
 
-\begin{table}[!htbp]
+\begin{table}[tbp]
 \centering\small
 \caption{Record coherence: Pashto Faker against Faker 40.83.0 (20{,}000 records each, E11 and E14).}
 \label{tab:compare}
@@ -463,7 +473,7 @@ rural postcode areas, in every province (Figs.~\ref{fig:map}
 and~\ref{fig:coverage}). The village count follows the density of GeoNames
 itself, which is highest in the central highlands and the south.
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/map.pdf}
 \caption{Villages per official rural postcode area (17{,}775 villages in 372
@@ -472,7 +482,7 @@ Postcode polygons from Afghan Post~\cite{afghanpost2024postcodes}.}
 \label{fig:map}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/coverage.pdf}
 \caption{Villages per province, with the number of districts that carry an
@@ -491,7 +501,7 @@ comparison favours a library with fewer, specialised locales and should be
 read as evidence that coherence and independence from Faker cost nothing, not
 as a general ranking.
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/performance.pdf}
 \caption{Calls per second, median of five runs of 20{,}000 calls on one laptop
@@ -533,7 +543,7 @@ number~\cite{wiki_tazkira}; no public specification of its structure or of a
 check digit was found. The library generates 13 digits whose last is a Luhn
 check digit, grouped 4-3-3-3. The check digit lets tests detect mistyped
 numbers but is the library's convention, not the official scheme.
-\OPEN{author to decide whether to switch the grouping to 4-4-5}
+
 \item \textbf{Districts and villages.} Four districts have no postcode in the
 Afghan Post data that we could link with confidence, and two linked districts
 have no village in GeoNames; their addresses fall back to a street.
@@ -567,23 +577,25 @@ evaluation. Future work will add census-weighted name frequencies, more
 verified streets, and the official identity-number structure if it is
 published.
 
+\section*{CRediT authorship contribution statement}
+\textbf{Khairullah Ibrahim Khail:} sole author. Conceptualization,
+methodology, software, data curation, validation, formal analysis,
+investigation, visualization, writing -- original draft, writing -- review
+and editing. The work received no supervision and no specific funding.
+
 \section*{Declaration of competing interest}
 The author declares no competing financial interests or personal relationships
 that could have appeared to influence the work reported in this paper.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
-\OPEN{Elsevier requires authors to declare any use of generative AI in
-preparing the manuscript. AI assistance was used in auditing the code, running
-the experiments and drafting this text. The author must decide the wording and
-review all content; the statement is mandatory where applicable.}
+During the preparation of this work the author used Claude (Anthropic) to audit
+the code, run the experiments and draft the text. The author reviewed and
+edited all content and takes full responsibility for it.
 
 \section*{Data availability}
 The software, its data, the experiment script and its results are available at
 \url{https://github.com/Khairullah-Ibrahim-Khail/pashto-faker}. The village
 names are from GeoNames (CC BY 4.0) and the postcode areas from Afghan Post.
-
-\section*{Acknowledgements}
-\OPEN{optional: supervisor, institute, reviewers of the Faker contribution}
 
 \bibliographystyle{elsarticle-num}
 \bibliography{../references}
