@@ -65,7 +65,7 @@ def test_names_have_no_dangling_suffix(en):
         assert last_token[0].isupper(), f"lowercase final token in {value!r}"
 
 
-def test_months_are_afghan_solar_calendar(en):
+def test_months_are_english_gregorian(en):
     from pashto_toolkit.fake.providers import provider_class
 
     months = set(m for m in provider_class("date_time", "en_AF").month_names if m)
@@ -73,12 +73,12 @@ def test_months_are_afghan_solar_calendar(en):
         assert en.month_name() in months
 
 
-def test_date_time_is_not_gregorian_english(en):
-    """The Afghan calendar months must not be January..December."""
+def test_en_af_months_are_january_to_december(en):
+    """en_AF uses the English Gregorian (miladi) months."""
     gregorian = {"January", "February", "March", "April", "May", "June",
                  "July", "August", "September", "October", "November", "December"}
-    produced = {en.month_name() for _ in range(200)}
-    assert not (produced & gregorian), f"Gregorian month names leaked: {produced & gregorian}"
+    produced = {en.month_name() for _ in range(500)}
+    assert produced <= gregorian and len(produced) == 12, produced
 
 
 def test_country_code_is_afghanistan(en):

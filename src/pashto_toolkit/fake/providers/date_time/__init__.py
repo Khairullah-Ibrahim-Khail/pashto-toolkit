@@ -14,13 +14,15 @@ DateLike = date | datetime
 class Provider(BaseProvider):
     """Dates and times, with locale month and weekday names.
 
-    ``month_names`` holds the months of the Afghan solar calendar, indexed
-    by solar month: slot 0 is unused, slot 1 is Hamal and slot 12 is Hut.
+    ``month_names`` has slot 0 unused and slots 1-12 for the months of
+    ``calendar``: ``"solar"`` (the Afghan solar year, slot 1 = Hamal/وری) or
+    ``"gregorian"`` (slot 1 = January).
     ``day_names`` starts on Saturday, which is how the Afghan week runs.
     """
 
     day_names: Sequence[str] = ()
     month_names: Sequence[str] = ()
+    calendar: str = "solar"
 
     #: Oldest birth date date_of_birth() will produce, in years.
     max_age = 115
@@ -99,8 +101,10 @@ class Provider(BaseProvider):
         return f"{self.date_object().day:02d}"
 
     def month_name(self) -> str:
-        """The solar month a random date falls in, by its locale name."""
-        return self.month_names[to_solar(self.date_object())[1]]
+        """The month a random date falls in, in the locale's calendar."""
+        day = self.date_object()
+        month = day.month if self.calendar == "gregorian" else to_solar(day)[1]
+        return self.month_names[month]
 
     def day_of_week(self) -> str:
         """The locale weekday name, with the week starting on Saturday."""

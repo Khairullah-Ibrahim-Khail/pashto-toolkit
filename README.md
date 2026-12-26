@@ -70,8 +70,8 @@ names are separate pools, one in Pashto script and one in Latin script, so a
 | `address()` | احمد شاه بابا سړک 88، سرخ پارسا ولسوالي، پروان ولایت، 2224 | Ahmad Shah Baba Road 88, Surkh-e Parsa District, Parwan Province, 2224 |
 | `bank_name()` | افغان یونایټډ بانک | Afghan United Bank |
 | `job()` | زرګر | Firefighter |
-| `month_name()` | زمری | Asad |
-| `day_of_week()` | دونۍ | Donay |
+| `month_name()` | زمری | August |
+| `day_of_week()` | دونۍ | Monday |
 | `color_name()` | کاکائویي | Saddle Brown |
 | `currency_name()` | سعودي ریال | Saudi riyal |
 | `word()` | شېبه | notice |
@@ -105,9 +105,11 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
   with the Arabic-script comma.
 - **`postcode()`** — four digits: a province code from 10 to 43, then the
   city or delivery zone (01-50) or the district (51-99).
-- **`month_name()`, `day_of_week()`** — the Afghan solar calendar: the
-  month a date falls in, Hamal (وری) through Hut (کب), converted from the
-  Gregorian date, and a week that starts on Saturday.
+- **`month_name()`, `day_of_week()`** — `pa_AF` gives Pashto names: the
+  solar month a date falls in, وری through کب, converted from the Gregorian
+  date, and the Pashto days پیلنۍ through جمعه. `en_AF` gives the English
+  Gregorian months (January to December) and days. The week starts on
+  Saturday.
 - **`phone_number()`** — nine-digit national numbers: the mobile ranges in
   use, +93 70x to 79x, and the landline area codes of Kabul, Kandahar,
   Herat, Mazar-e Sharif and Jalalabad. `mobile_number()` never gives a

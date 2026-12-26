@@ -196,14 +196,16 @@ def test_solar_calendar_conversion(gregorian, solar):
     assert to_solar(gregorian) == solar
 
 
-def test_month_name_is_the_solar_month_of_the_date(fake, monkeypatch):
-    """It looked the solar name up by Gregorian month: January came out Hamal."""
+def test_month_name_follows_the_locale_calendar(fake, monkeypatch):
+    """pa_AF gives the Pashto solar month; en_AF gives the Gregorian month."""
     names = provider_class("date_time", fake.current_locale).month_names
     monkeypatch.setitem(fake._formatters, "date_object", lambda: date(2026, 1, 15))
     for provider in fake.providers:
         if hasattr(provider, "month_names") and provider.month_names:
             monkeypatch.setattr(provider, "date_object", lambda: date(2026, 1, 15))
-    assert fake.month_name() == names[10]          # 15 January is in Jadi / مرغومی
+    expected = "January" if fake.current_locale == "en_AF" else "مرغومی"  # 15 Jan is in مرغومی
+    assert fake.month_name() == expected
+    assert names[1] == ("January" if fake.current_locale == "en_AF" else "وری")
 
 
 # --- districts -----------------------------------------------------------------------
@@ -319,11 +321,11 @@ def test_pashto_jobs_hold_no_known_non_occupations():
 
 
 # --- Pashto only: day names, no Persian/Dari names, Afghan orthography ---------------
-def test_day_names_are_the_pashto_ones():
+def test_day_names_pashto_in_pa_af_english_in_en_af():
     assert provider_class("date_time", "pa_AF").day_names == (
         "پیلنۍ", "یونۍ", "دونۍ", "منځنۍ", "څلورنۍ", "پینځنۍ", "جمعه")
     assert provider_class("date_time", "en_AF").day_names == (
-        "Peelanay", "Yonay", "Donay", "Manznay", "Tsalornay", "Pindznay", "Juma")
+        "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
 
 
 def test_there_are_no_tajik_name_pools():

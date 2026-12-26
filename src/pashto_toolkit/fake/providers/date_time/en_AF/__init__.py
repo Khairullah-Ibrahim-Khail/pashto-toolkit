@@ -2,23 +2,18 @@ from .. import Provider as DateTimeProvider
 
 
 class Provider(DateTimeProvider):
-    """Dates for ``en_AF``: Pashto day names and solar month names, transliterated."""
+    """Dates for ``en_AF``: English (Gregorian) day and month names."""
+
+    calendar = "gregorian"
 
     # The week starts on Saturday.
     day_names = (
-        "Peelanay",   # Saturday
-        "Yonay",      # Sunday
-        "Donay",      # Monday
-        "Manznay",    # Tuesday
-        "Tsalornay",  # Wednesday
-        "Pindznay",   # Thursday
-        "Juma",       # Friday
+        "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
     )
 
-    # Solar months; slot 0 is unused so slot 1 is Hamal, which begins at the
-    # March equinox.
+    # Gregorian months; slot 0 is unused so slot 1 is January.
     month_names = (
         "",
-        "Hamal", "Sawr", "Jawza", "Saratān", "Asad", "Sonbola",
-        "Mizān", "Aqrab", "Qaws", "Jadi", "Dalwa", "Hut",
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
     )

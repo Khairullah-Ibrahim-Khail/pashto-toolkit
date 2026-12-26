@@ -7,7 +7,7 @@ First release: Afghan test data in Pashto script (`pa_AF`) and Latin translitera
 - 25 provider types (18 with Afghan data per locale, 7 language-independent) and 287 formatters per locale.
 - Own generator core: seeded RNG, provider registration and dispatch, `{{token}}` template expansion, and `numerify`/`lexify`/`bothify` placeholder expansion.
 - Own check-digit implementations, all verified against reference values: Luhn (national ID, card numbers), GS1 (EAN-13, EAN-8, UPC-A, UPC-E), ISBN-10, ISBN-13, SBN, and ISO 13616 mod-97 (IBAN).
-- Afghan solar calendar conversion (`pashto_toolkit.fake.solar`), so `month_name()` is the solar month of the date.
+- Afghan solar calendar conversion (`pashto_toolkit.fake.solar`), so `pa_AF.month_name()` is the Pashto solar month of the date (وری … کب). `en_AF` uses the English Gregorian months and days (January … December, Saturday … Friday).
 - Seeding reproduces a run exactly.
 
 ### Corrected before release (audit, December 2026)
