@@ -51,4 +51,4 @@ body:
     attributes:
       label: Where did you see it?
       description: A file path, or just the formatter that produced it.
-      placeholder: fake.last_name(), or providers/person/pa_AF/__init__.py
+      placeholder: fake.last_name(), or providers/person/ps_AF/__init__.py

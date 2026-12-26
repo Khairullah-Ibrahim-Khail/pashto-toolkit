@@ -171,11 +171,31 @@ NE_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master
           "geojson/ne_10m_admin_0_countries.geojson")
 
 
-def _afghanistan_rings():
+AFGHAN_POST_URL = "https://postalcode.afghanpost.gov.af/client_postal_code"
+
+
+def afghan_post_geojson():
+    """Path of Afghan Post's postcode-area GeoJSON, downloaded on first use."""
+    cache = HERE / "data" / "afghan_post_postcodes.geojson"
+    if not cache.exists():
+        cache.parent.mkdir(exist_ok=True)
+        req = urllib.request.Request(AFGHAN_POST_URL, headers={"User-Agent": "research-script/1.0"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            cache.write_bytes(r.read())
+    return cache
+
+
+def natural_earth_10m():
+    """Path of Natural Earth's 1:10m admin-0 GeoJSON, downloaded on first use."""
     cache = HERE / "data" / "ne_10m_admin_0_countries.geojson"
     if not cache.exists():
         cache.parent.mkdir(exist_ok=True)
         urllib.request.urlretrieve(NE_URL, cache)
+    return cache
+
+
+def _afghanistan_rings():
+    cache = natural_earth_10m()
     data = json.loads(cache.read_text(encoding="utf-8"))
     feat = next(x for x in data["features"] if x["properties"].get("ADM0_A3") == "AFG")
     geom = feat["geometry"]
@@ -222,7 +242,7 @@ def e6_orthography():
     """Pashto-script output uses Pashto letter forms and no Latin letters."""
     from pashto_toolkit import PashtoFaker
 
-    f = PashtoFaker("pa_AF", seed=SEED)
+    f = PashtoFaker("ps_AF", seed=SEED)
     fields = ["name", "first_name_male", "first_name_female", "last_name", "province", "city", "district",
               "street_name", "address", "job", "company", "bank_name", "color_name", "month_name",
               "day_of_week", "currency_name", "word", "sentence"]
@@ -266,7 +286,7 @@ def e7_reproducibility():
         "    if isinstance(v,(list,tuple)): return '['+','.join(canon(x) for x in v)+']'\n"
         "    return repr(v)\n"
         "h=hashlib.sha256()\n"
-        "for loc in ('pa_AF','en_AF'):\n"
+        "for loc in ('ps_AF','en_AF'):\n"
         "    f=PashtoFaker(loc,seed=99)\n"
         "    for name in sorted(f.formatters()):\n"
         "        if name in CLOCK: continue\n"
@@ -290,7 +310,7 @@ def e8_profiles():
     from pashto_toolkit.fake.providers import provider_class
 
     out = {}
-    for loc in ("pa_AF", "en_AF"):
+    for loc in ("ps_AF", "en_AF"):
         person = provider_class("person", loc)
         male, female = set(person.pashto_male_first_names), set(person.pashto_female_first_names)
         f = PashtoFaker(loc, seed=SEED)
@@ -308,6 +328,8 @@ def e8_profiles():
 
 # --------------------------------------------------------------------------- E9
 def _bench(fn, n=20000, repeats=5):
+    for _ in range(n):  # warm-up run, not timed: loads lazy tables and fills caches
+        fn()
     times = []
     for _ in range(repeats):
         t0 = time.perf_counter()
@@ -324,7 +346,7 @@ def e9_performance():
     from pashto_toolkit import PashtoFaker
 
     rows = {}
-    for label, f in (("Pashto Faker pa_AF", PashtoFaker("pa_AF", seed=1)),
+    for label, f in (("Pashto Faker ps_AF", PashtoFaker("ps_AF", seed=1)),
                      ("Pashto Faker en_AF", PashtoFaker("en_AF", seed=1)),
                      ("Faker en_US", Faker("en_US")), ("Faker fa_IR", Faker("fa_IR"))):
         rows[label] = {m: _bench(getattr(f, m)) for m in ("name", "address", "phone_number")}
@@ -347,7 +369,7 @@ def e10_inventory():
     from pashto_toolkit.fake.providers import provider_class
     from pashto_toolkit.fake.providers.address.afghanistan import PROVINCES
 
-    pa, en = provider_class("person", "pa_AF"), provider_class("person", "en_AF")
+    pa, en = provider_class("person", "ps_AF"), provider_class("person", "en_AF")
     root = Path(pashto_toolkit.__file__).parent
     py = list(root.rglob("*.py"))
     tests = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", str(HERE.parents[1] / "tests")],
@@ -357,17 +379,20 @@ def e10_inventory():
     record(
         "E10_inventory",
         version=md.version("pashto-toolkit"),
-        runtime_dependencies=md.requires("pashto-toolkit") or [],
-        formatters_per_locale={loc: len(PashtoFaker(loc).formatters()) for loc in ("pa_AF", "en_AF")},
+        runtime_dependencies=[r for r in (md.requires("pashto-toolkit") or []) if "extra ==" not in r],
+        formatters_per_locale={loc: len(PashtoFaker(loc).formatters()) for loc in ("ps_AF", "en_AF")},
         python_files=len(py), lines_of_code=sum(len(p.read_text(encoding="utf-8").splitlines()) for p in py),
+        # the two generated data modules (postcodes, villages) are data, not code
+        hand_written_lines=sum(len(p.read_text(encoding="utf-8").splitlines()) for p in py
+                               if p.name not in ("postcodes.py", "villages.py")),
         tests=n_tests,
         provinces=len(PROVINCES), districts=sum(len(p[2]) for p in PROVINCES),
         pashto_male_given=len(pa.pashto_male_first_names), pashto_female_given=len(pa.pashto_female_first_names),
         pashto_family=len(pa.last_names), latin_male_given=len(en.pashto_male_first_names),
         latin_female_given=len(en.pashto_female_first_names), latin_family=len(en.last_names),
-        jobs_pa=len(provider_class("job", "pa_AF").jobs),
-        colours_pa=len(provider_class("color", "pa_AF").all_colors),
-        banks=len(provider_class("bank", "pa_AF").banks),
+        jobs_pa=len(provider_class("job", "ps_AF").jobs),
+        colours_pa=len(provider_class("color", "ps_AF").all_colors),
+        banks=len(provider_class("bank", "ps_AF").banks),
     )
 
 
@@ -415,7 +440,25 @@ def _reference():
         "Maiwand Avenue", "Wazir Akbar Khan Street", "Macrorayan Street", "Karte Char Road",
         "Pul-e Mahmud Khan Road", "Khushal Khan Road", "Nader Khan Road", "Nadir Khan Road",
         "Shir Shah Suri Road", "Sher Shah Suri Road"})
+    # Afghan Post's own file, read directly: the generator's tables play no part
+    # in these two rules. Province spellings are mapped to the library's with the
+    # six-entry spelling table of tools/build_postcodes.py; the eight Kabul rows
+    # with no province take the province of their two-digit prefix.
+    spelling = {"Paktya": "Paktia", "Hilmand": "Helmand", "Wardak": "Maidan Wardak",
+                "Sar-e-Pul": "Sar-e Pol", "Panjsher": "Panjshir", "Jawzjan": "Jowzjan"}
+    feats = [f["properties"] for f in json.loads(afghan_post_geojson().read_text(encoding="utf-8"))["features"]]
+    by_prefix: dict = {}
+    for f in feats:
+        if f.get("province"):
+            by_prefix.setdefault(str(f["postal_code"])[:2], []).append(spelling.get(f["province"], f["province"]))
+    prefix_province = {k: max(set(v), key=v.count) for k, v in by_prefix.items()}
+    ap_province = {}
+    for f in feats:
+        code = str(f["postal_code"])
+        prov = f.get("province")
+        ap_province[code] = spelling.get(prov, prov) if prov else prefix_province.get(code[:2])
     ref = {
+        "afghan_post_province": ap_province,
         "postcode_owner": owner, "kabul_streets": kabul,
         "latin_male": {pa: en for en, pa in MALE_FIRST_NAMES},
         "latin_female": {pa: en for en, pa in FEMALE_FIRST_NAMES},
@@ -499,17 +542,122 @@ def e14_faker_coherence():
     record("E14_faker_coherence", **out)
 
 
+def e15_rendering():
+    """Render generated ps_AF records in a real browser form and measure what a tester would check.
+
+    Headless Chrome fills one form per record and reports, from the DOM:
+    whether each value reads back unchanged (ZWNJ and Pashto digits included),
+    which direction ``dir="auto"`` resolves to, and how many values overflow a
+    fixed-width field. A screenshot of one record becomes a figure.
+    """
+    import html
+    import shutil
+
+    from pashto_toolkit import PashtoFaker
+
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        record("E15_rendering", skipped="no Chrome or Chromium found")
+        return
+    n = min(N, 500)
+    fake = PashtoFaker("ps_AF", seed=SEED)
+    rows = []
+    for _ in range(n):
+        p = fake.profile(fields=["name", "address", "mail", "job"], safe_mail=True)
+        p["phone"] = fake.mobile_number()
+        rows.append(p)
+    fields = ("name", "job", "address", "phone", "mail")
+    labels = {"name": "نوم", "job": "دنده", "address": "پته", "phone": "ټلیفون", "mail": "برېښنالیک"}
+
+    def form(i, row):
+        inputs = "".join(
+            f'<label>{labels[k]}<input dir="auto" data-k="{k}" value="{html.escape(row[k], quote=True)}"></label>'
+            for k in fields)
+        return f'<form dir="rtl" lang="ps" data-i="{i}">{inputs}</form>'
+
+    data = json.dumps(rows, ensure_ascii=False)
+    page = f"""<!DOCTYPE html><html lang="ps" dir="rtl"><head><meta charset="utf-8">
+<style>
+body{{font-family:"Noto Naskh Arabic",serif;margin:16px;background:#fff;color:#191919}}
+form{{display:grid;grid-template-columns:auto;gap:6px;width:420px;padding:12px;border:1px solid #ccc;margin-bottom:8px}}
+label{{display:grid;grid-template-columns:90px 300px;align-items:center;gap:8px;font-size:15px}}
+input{{width:300px;box-sizing:border-box;font:inherit;font-size:15px;padding:3px 6px}}
+</style></head><body>
+{"".join(form(i, r) for i, r in enumerate(rows))}
+<pre id="out" dir="ltr"></pre>
+<script>
+const rows = {data};
+const keys = {json.dumps(fields)};
+const res = {{n: rows.length, roundtrip_ok: 0, rtl: {{}}, ltr: {{}}, overflow: {{}}, max_chars: {{}}}};
+for (const k of keys) {{ res.rtl[k] = 0; res.ltr[k] = 0; res.overflow[k] = 0; res.max_chars[k] = 0; }}
+document.querySelectorAll("form").forEach(f => {{
+  const row = rows[+f.dataset.i]; let ok = true;
+  f.querySelectorAll("input").forEach(el => {{
+    const k = el.dataset.k;
+    if (el.value !== row[k]) ok = false;
+    if (el.matches(":dir(rtl)")) res.rtl[k]++; else res.ltr[k]++;
+    if (el.scrollWidth > el.clientWidth) res.overflow[k]++;
+    res.max_chars[k] = Math.max(res.max_chars[k], [...row[k]].length);
+  }});
+  if (ok) res.roundtrip_ok++;
+}});
+document.getElementById("out").textContent = JSON.stringify(res);
+</script></body></html>"""
+    work = HERE / "data" / "e15"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "forms.html").write_text(page, encoding="utf-8")
+    common = [chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+              f"--user-data-dir={work / 'profile'}"]
+    dom = subprocess.run(common + ["--virtual-time-budget=5000", "--dump-dom", (work / "forms.html").as_uri()],
+                         capture_output=True, text=True, timeout=180).stdout
+    m = re.search(r'<pre id="out" dir="ltr">(.*?)</pre>', dom, re.S)
+    res = json.loads(html.unescape(m.group(1))) if m else {"error": "no result in DOM"}
+    # one record, alone, as the figure
+    (work / "one.html").write_text(page.replace("".join(form(i, r) for i, r in enumerate(rows)), form(0, rows[0]))
+                                   .replace('<pre id="out" dir="ltr"></pre>', ""), encoding="utf-8")
+    fig = HERE.parent / "latex" / "figures" / "form.png"
+    subprocess.run(common + ["--force-device-scale-factor=2", "--window-size=470,250",
+                             f"--screenshot={fig}", (work / "one.html").as_uri()],
+                   capture_output=True, text=True, timeout=180)
+    res["records_with_zwnj"] = sum(any("\u200c" in row[k] for k in fields) for row in rows)
+    res["records_with_pashto_digits"] = sum(any(c in "۰۱۲۳۴۵۶۷۸۹" for c in row["address"]) for row in rows)
+    res["chrome"] = subprocess.run([chrome, "--version"], capture_output=True, text=True).stdout.strip()
+    res["field_width_px"] = 300
+    res["example"] = rows[0]
+    record("E15_rendering", **res)
+
+
+def _cpu_model():
+    try:
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "unknown"
+
+
+def _ram_gb():
+    try:
+        kb = int(Path("/proc/meminfo").read_text().split()[1])
+        return round(kb / 1024 ** 2, 1)
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def main():
     random.seed(SEED)
     RESULTS["meta"] = {
         "date": date.today().isoformat(), "python": platform.python_version(),
         "platform": platform.platform(), "machine": platform.machine(), "n_samples": N, "seed": SEED,
         "pashto_toolkit": md.version("pashto-toolkit"),
+        "cpu": _cpu_model(), "ram_gb": _ram_gb(),
+        "validators": {m: md.version(m) for m in ("faker", "mimesis", "python-stdnum", "phonenumbers", "jdatetime")},
         "git_commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
                                      text=True).stdout.strip(),
     }
     e1_locale_coverage()
-    for loc in ("pa_AF", "en_AF"):
+    for loc in ("ps_AF", "en_AF"):
         e2_check_digits(loc)
         e3_phone_numbers(loc)
     e4_solar_calendar()
@@ -523,6 +671,7 @@ def main():
     e12_validation_over_versions()
     e13_coverage()
     e14_faker_coherence()
+    e15_rendering()
     (HERE / "results.json").write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False, default=str),
                                        encoding="utf-8")
     print("wrote", HERE / "results.json")

@@ -22,6 +22,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 OUT = REPO / "paper" / "latex" / "figures"
 sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(HERE))
+from run_all import afghan_post_geojson, natural_earth_10m  # noqa: E402
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 TEXT, MUTED, GRID, SURFACE = "#191919", "#666666", "#e3e3e3", "#ffffff"
@@ -80,7 +82,7 @@ def fig_map():
 
     villages = {code: len(v) for code, v in by_postcode().items()}
     rural = {c for codes in DISTRICT.values() for c in codes}
-    features = json.loads((HERE / "data" / "afghan_post_postcodes.geojson").read_text(encoding="utf-8"))["features"]
+    features = json.loads(afghan_post_geojson().read_text(encoding="utf-8"))["features"]
     shaded, counts, plain = [], [], []
     for f in features:
         code = str(f["properties"]["postal_code"])
@@ -90,7 +92,7 @@ def fig_map():
                 counts.append(villages[code])
             else:
                 plain.append(ring)
-    ne = json.loads((HERE / "data" / "ne_10m_admin_0_countries.geojson").read_text(encoding="utf-8"))
+    ne = json.loads(natural_earth_10m().read_text(encoding="utf-8"))
     outline = _rings(next(x for x in ne["features"] if x["properties"].get("ADM0_A3") == "AFG")["geometry"])
 
     fig, ax = plt.subplots(figsize=(6.3, 4.6))

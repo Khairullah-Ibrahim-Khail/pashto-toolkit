@@ -4,3 +4,4 @@ python-stdnum
 phonenumbers
 jdatetime
 pytest
+matplotlib

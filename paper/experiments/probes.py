@@ -88,24 +88,31 @@ def coherence(n, reference_path):
 
     ref = json.load(open(reference_path, encoding="utf-8"))
     owner = {code: tuple(place) for code, place in ref["postcode_owner"].items()}
+    ap_province = ref["afghan_post_province"]
     kabul_streets = ref["kabul_streets"]
     latin_family = ref["latin_family"]
     female_only = set(ref["female_only_pa"])
     male_only = set(ref["male_only_pa"])
 
     en = PashtoFaker("en_AF", seed=SEED)
-    official = in_place = kabul_ok = 0
+    official = in_province = in_place = kabul_ok = 0
     for _ in range(n):
         address = en.address()
-        codes = [c for c in re.findall(r"\b\d{4,6}\b", address) if c in owner]
-        if codes:
+        found = re.findall(r"\b\d{4,6}\b", address)
+        code = next((c for c in found if c in ap_province), None)
+        if code:
             official += 1
-            province, locality = owner[codes[0]]
+            in_province += f"{ap_province[code]} Province" in address
+        if code in owner:
+            province, locality = owner[code]
             in_place += province in address and locality in address
         street = next((s for s in kabul_streets if s in address), None)
         kabul_ok += street is None or "Kabul" in address
 
-    pa = PashtoFaker("pa_AF", seed=SEED)
+    from pashto_toolkit import LOCALES
+
+    # versions before the rename called the Pashto-script locale pa_AF
+    pa = PashtoFaker("ps_AF" if "ps_AF" in LOCALES else "pa_AF", seed=SEED)
     today = date.today()
     same_home = working_age = own_username = sex_ok = 0
     for _ in range(n):
@@ -137,7 +144,8 @@ def coherence(n, reference_path):
     return {
         "n": n,
         "Postcode is an official Afghan Post code": official / n,
-        "Postcode belongs to the address's district and province": in_place / n,
+        "Postcode lies in the address's province (Afghan Post)": in_province / n,
+        "Postcode belongs to the address's district (link table)": in_place / n,
         "Kabul street appears only in Kabul": kabul_ok / n,
         "Username built from the person's own name": own_username / n,
         "Given name matches the recorded sex": sex_ok / n,

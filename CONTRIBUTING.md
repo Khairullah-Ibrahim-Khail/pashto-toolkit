@@ -29,7 +29,7 @@ The data lives in one file per provider type and locale:
 
 ```
 src/pashto_toolkit/fake/providers/person/names.py              every name as a (Latin, Pashto) pair
-src/pashto_toolkit/fake/providers/person/pa_AF/__init__.py     Pashto titles and e-mail domains
+src/pashto_toolkit/fake/providers/person/ps_AF/__init__.py     Pashto titles and e-mail domains
 src/pashto_toolkit/fake/providers/address/afghanistan.py       provinces, capitals, districts, streets
 src/pashto_toolkit/fake/providers/address/postcodes.py         generated: run tools/build_postcodes.py
 src/pashto_toolkit/fake/providers/address/villages.py          generated: run tools/build_villages.py

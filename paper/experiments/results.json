@@ -7,7 +7,16 @@
     "n_samples": 100000,
     "seed": 2026,
     "pashto_toolkit": "0.1.0",
-    "git_commit": "aa437fe"
+    "cpu": "Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz",
+    "ram_gb": 23.3,
+    "validators": {
+      "faker": "40.83.0",
+      "mimesis": "23.0.0",
+      "python-stdnum": "2.2",
+      "phonenumbers": "9.0.46",
+      "jdatetime": "6.1.1"
+    },
+    "git_commit": "c6bee3f"
   },
   "experiments": {
     "E1_locale_coverage": {
@@ -24,7 +33,7 @@
         "fa"
       ]
     },
-    "E2_check_digits_pa_AF": {
+    "E2_check_digits_ps_AF": {
       "results": {
         "afghan_id (Luhn)": {
           "n": 100000,
@@ -101,7 +110,7 @@
       },
       "all_valid": true
     },
-    "E3_phone_pa_AF": {
+    "E3_phone_ps_AF": {
       "libphonenumber_version": "9.0.46",
       "results": {
         "phone_number": {
@@ -290,11 +299,11 @@
     "E7_reproducibility": {
       "processes": 4,
       "distinct_digests": 1,
-      "digest": "58fb5ad2c48819b4940167473d36469e3e998b399b555f2bea06df150f3ba900"
+      "digest": "642db36da793aa061e21308b196cb741b344a8bb92ac3dacadc1490cf04b16df"
     },
     "E8_profiles": {
       "results": {
-        "pa_AF": {
+        "ps_AF": {
           "n": 20000,
           "sex_mismatches": 0
         },
@@ -306,45 +315,43 @@
     },
     "E9_performance": {
       "calls_per_second": {
-        "Pashto Faker pa_AF": {
-          "name": 490146,
-          "address": 134876,
-          "phone_number": 216871
+        "Pashto Faker ps_AF": {
+          "name": 489050,
+          "address": 130065,
+          "phone_number": 188998
         },
         "Pashto Faker en_AF": {
-          "name": 444804,
-          "address": 187846,
-          "phone_number": 221130
+          "name": 451269,
+          "address": 181969,
+          "phone_number": 212707
         },
         "Faker en_US": {
-          "name": 123636,
-          "address": 28386,
-          "phone_number": 106726
+          "name": 125705,
+          "address": 27979,
+          "phone_number": 95413
         },
         "Faker fa_IR": {
-          "name": 155185,
-          "address": 25038,
-          "phone_number": 154092
+          "name": 158403,
+          "address": 24152,
+          "phone_number": 147275
         }
       },
       "process_start_plus_import_seconds": {
-        "pashto_toolkit": 0.027,
-        "faker": 0.122
+        "pashto_toolkit": 0.028,
+        "faker": 0.123
       }
     },
     "E10_inventory": {
       "version": "0.1.0",
-      "runtime_dependencies": [
-        "pytest>=7; extra == \"dev\"",
-        "ruff>=0.5; extra == \"dev\""
-      ],
+      "runtime_dependencies": [],
       "formatters_per_locale": {
-        "pa_AF": 288,
+        "ps_AF": 288,
         "en_AF": 288
       },
       "python_files": 73,
-      "lines_of_code": 23518,
-      "tests": 382,
+      "lines_of_code": 23558,
+      "hand_written_lines": 5342,
+      "tests": 385,
       "provinces": 34,
       "districts": 409,
       "pashto_male_given": 374,
@@ -368,7 +375,8 @@
         "before audit": {
           "n": 20000,
           "Postcode is an official Afghan Post code": 0.0,
-          "Postcode belongs to the address's district and province": 0.0,
+          "Postcode lies in the address's province (Afghan Post)": 0.0,
+          "Postcode belongs to the address's district (link table)": 0.0,
           "Kabul street appears only in Kabul": 0.6552,
           "Username built from the person's own name": 0.0,
           "Given name matches the recorded sex": 0.9879,
@@ -378,7 +386,8 @@
         "before coherence work": {
           "n": 20000,
           "Postcode is an official Afghan Post code": 0.0,
-          "Postcode belongs to the address's district and province": 0.0,
+          "Postcode lies in the address's province (Afghan Post)": 0.0,
+          "Postcode belongs to the address's district (link table)": 0.0,
           "Kabul street appears only in Kabul": 0.5945,
           "Username built from the person's own name": 0.0,
           "Given name matches the recorded sex": 0.9897,
@@ -388,7 +397,8 @@
         "current": {
           "n": 20000,
           "Postcode is an official Afghan Post code": 1.0,
-          "Postcode belongs to the address's district and province": 1.0,
+          "Postcode lies in the address's province (Afghan Post)": 1.0,
+          "Postcode belongs to the address's district (link table)": 1.0,
           "Kabul street appears only in Kabul": 1.0,
           "Username built from the person's own name": 1.0,
           "Given name matches the recorded sex": 1.0,
@@ -673,6 +683,49 @@
       "en_US_zip_in_state": {
         "addresses_checked": 17858,
         "rate": 0.014223317280770522
+      }
+    },
+    "E15_rendering": {
+      "n": 500,
+      "roundtrip_ok": 500,
+      "rtl": {
+        "name": 500,
+        "job": 500,
+        "address": 500,
+        "phone": 0,
+        "mail": 0
+      },
+      "ltr": {
+        "name": 0,
+        "job": 0,
+        "address": 0,
+        "phone": 500,
+        "mail": 500
+      },
+      "overflow": {
+        "name": 0,
+        "job": 0,
+        "address": 43,
+        "phone": 0,
+        "mail": 0
+      },
+      "max_chars": {
+        "name": 20,
+        "job": 14,
+        "address": 56,
+        "phone": 15,
+        "mail": 35
+      },
+      "records_with_zwnj": 43,
+      "records_with_pashto_digits": 500,
+      "chrome": "Google Chrome 157.0.8103.38",
+      "field_width_px": 300,
+      "example": {
+        "name": "ارسلان شرني",
+        "address": "طلب خېل، ۲۴۶۳۰۱ زیړوک ولسوالي، پکتیکا ولایت",
+        "mail": "arsalan.sharani906@example.com",
+        "job": "سلاکار",
+        "phone": "+93 705 576 169"
       }
     }
   }

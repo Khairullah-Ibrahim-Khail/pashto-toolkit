@@ -18,7 +18,7 @@ body:
       placeholder: |
         from pashto_toolkit import PashtoFaker
 
-        fake = PashtoFaker("pa_AF", seed=1)
+        fake = PashtoFaker("ps_AF", seed=1)
         print(fake.afghan_id())
     validations:
       required: true
