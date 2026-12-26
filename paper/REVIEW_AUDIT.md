@@ -83,7 +83,7 @@ paper was then checked against `results.json`.
 | 16 | **Fixed** | E6 called a script check; new §2.3 separates Unicode, script, orthography and linguistic correctness. |
 | 17 | **Fixed** | New §2.3 "Data collection, curation, and linguistic validation", using only known facts. It says that all curation was done by the author and that no other speaker reviewed the data. |
 | 18 | **Done** | New experiment E15: 500 records in a right-to-left form in headless Chrome. All read back unchanged; direction is correct; 8.6% of addresses overflow 300 px. Figure 6. |
-| 19 | **Open** | Needs a GitHub release v0.1.0 + Zenodo DOI (author action). The paper says a release with a DOI will be created. |
+| 19 | **Fixed** | GitHub release v0.1.0; Zenodo DOI 10.5281/zenodo.25658401 (all versions: 10.5281/zenodo.25658400) in C2, Data availability, CITATION.cff and the README badge. |
 | 20 | **Fixed** | Tool versions are listed in Table 4 and recorded in `results.json`. |
 
 ## Further fixes found during the work

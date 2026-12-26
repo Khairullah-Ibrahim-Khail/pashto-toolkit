@@ -1,5 +1,7 @@
 # Pashto Toolkit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25658400.svg)](https://doi.org/10.5281/zenodo.25658400)
+
 Realistic Afghan test data, in Pashto script and in Latin transliteration.
 
 No dependencies. Nothing to configure. Seed it and a run repeats exactly.
