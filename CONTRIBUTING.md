@@ -30,7 +30,7 @@ The data lives in one file per provider type and locale:
 ```
 src/pashto_toolkit/fake/providers/person/pa_AF/__init__.py     Pashto script
 src/pashto_toolkit/fake/providers/person/en_AF/__init__.py     transliteration
-src/pashto_toolkit/fake/providers/address/pa_AF/__init__.py    provinces, districts
+src/pashto_toolkit/fake/providers/address/afghanistan.py       provinces, capitals, districts, streets
 ```
 
 ### The rules the data follows
@@ -41,10 +41,15 @@ These are enforced by the tests, so a change that breaks one will fail CI.
 
 | use | not | note |
 |---|---|---|
-| `ی` U+06CC | `ي` U+064A | `ي` only word-finally, where it is grammatical: احمدزي, اسلامي |
+| `ی` U+06CC | `ي` U+064A | `ي` only word-finally, where it is grammatical: غزني, اسلامي |
 | `ک` U+06A9 | `ك` U+0643 | the Arabic kaf is never correct here |
 | `ګ` U+06AB | `گ` U+06AF | the Persian gaf is never correct here |
 | `ه` U+0647 | `ہ` U+06C1 | the Urdu heh is never correct here |
+
+**Name endings.** A woman's name in -ay ends in `ۍ` (ملالۍ, سپوږمۍ), not
+`ي` or `ئ`. A man's name in -ay ends in `ی` (زلمی, توریالی), never `ې`. A
+tribal surname in -zay is singular and ends in `ی` (احمدزی, پوپلزی); `ي`
+there would make it the plural, the tribe.
 
 `آ` is preserved, never folded to `ا`. Place names carry it: فيض آباد,
 اسدآباد, دوآب, آقچه.
@@ -63,9 +68,10 @@ one string.
 
 **No stray whitespace**, and no double spaces inside an entry.
 
-**Provinces, capitals and districts agree.** `province()`, `city(province)`
-and `district(province)` key off the same spelling, so all three tables must
-use it.
+**Provinces, capitals and districts agree.** They live in one table,
+`address/afghanistan.py`, where every place carries its Latin and its Pashto
+name side by side, so the two locales cannot drift apart. A province's first
+district is its centre and has the capital's name.
 
 ### If a test blocks a change you believe is right
 

@@ -7,12 +7,14 @@ class Provider(AutomotiveProvider):
     Generates custom Afghan-style license plates.
     """
 
-    # All Afghan provinces short codes
+    # A two-letter code for each of the 34 provinces. Afghan plates write
+    # the province name in script; these Latin codes are an illustrative
+    # stand-in for systems that store plates in ASCII.
     provinces = [
-        "BD", "BG", "BL", "BM", "PY", "PK", "PR", "PN", "TK",
-        "DK", "JZ", "AR", "ZB", "SM", "SP", "GR", "GZ", "FR",
-        "FA", "KB", "KP", "KN", "KR", "LG", "MD", "NM", "NG",
-        "NR", "HL", "HR", "KH"
+        "BD", "BG", "BN", "BL", "BM", "PY", "PK", "PR", "PN", "TK",
+        "DK", "JZ", "AR", "ZB", "SM", "SP", "GR", "GZ", "FR", "FA",
+        "KB", "KP", "KN", "KZ", "KR", "LM", "LG", "MD", "NM", "NG",
+        "NR", "HL", "HR", "KH",
     ]
 
     # Your custom license plate formats

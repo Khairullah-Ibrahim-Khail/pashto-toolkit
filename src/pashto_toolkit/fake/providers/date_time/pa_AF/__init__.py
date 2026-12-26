@@ -2,43 +2,24 @@ from .. import Provider as DateTimeProvider
 
 
 class Provider(DateTimeProvider):
-    """DateTime provider for Pashto Afghanistan using Gregorian calendar."""
+    """Dates for ``pa_AF``: Afghan day and solar month names in Pashto."""
 
-    # Pashto day names (starting from Saturday)
+    # The week starts on Saturday. These are the names in everyday and
+    # official use in Afghanistan.
     day_names = (
-        "پیلنۍ",  # Saturday
-        "یونۍ",  # Sunday
-        "دونۍ",  # Monday
-        "منځنۍ",  # Tuesday
-        "څلورنۍ",  # Wednesday
-        "پینځنۍ",  # Thursday
-        "جمعه",  # Friday
+        "شنبه",        # Saturday
+        "یکشنبه",      # Sunday
+        "دوشنبه",      # Monday
+        "سه شنبه",     # Tuesday
+        "چهارشنبه",    # Wednesday
+        "پنجشنبه",     # Thursday
+        "جمعه",        # Friday
     )
 
-    # Pashto month names (approximate mapping to Gregorian)
+    # Solar months; slot 0 is unused so slot 1 is وری (Hamal), which begins
+    # at the March equinox.
     month_names = (
         "",
-        "وری",  # ~ January
-        "غویی",  # ~ February
-        "غبرګولی",  # ~ March
-        "چنګاښ",  # ~ April
-        "زمری",  # ~ May
-        "وږی",  # ~ June
-        "تله",  # ~ July
-        "لړم",  # ~ August
-        "لیندۍ",  # ~ September
-        "مرغومی",  # ~ October
-        "سلواغه",  # ~ November
-        "کب",  # ~ December
+        "وری", "غویی", "غبرګولی", "چنګاښ", "زمری", "وږی",
+        "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب",
     )
-
-    def day_of_week(self) -> str:
-        """Return Pashto day name."""
-        day = self.date_object().weekday()  # 0 = Monday
-        afg_index = (day + 2) % 7  # Shift so Saturday = 0
-        return self.day_names[afg_index]
-
-    def month_name(self) -> str:
-        """Return Pashto month name."""
-        month = self.date_object().month
-        return self.month_names[month]

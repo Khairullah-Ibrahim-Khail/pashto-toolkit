@@ -32,5 +32,15 @@ class Provider(BaseProvider):
         return f"{self.calling_code}7{self.numerify('########')}"
 
     def e164(self) -> str:
-        """The number in E.164 form, e.g. ``+93701234567``."""
-        return f"+{self.basic_phone_number().lstrip('0')}"
+        """The number in E.164 form, e.g. ``+93701234567``.
+
+        Built from a formatted number, so landlines are covered too. A number
+        written in national form (``0701 234 567``) loses its trunk ``0`` and
+        gains the country code; one already in international form keeps it.
+        """
+        digits = self.basic_phone_number()
+        if digits.startswith(self.calling_code):
+            national = digits[len(self.calling_code):]
+        else:
+            national = digits.lstrip("0")
+        return f"+{self.calling_code}{national}"

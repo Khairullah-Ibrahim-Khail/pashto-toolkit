@@ -13,7 +13,7 @@ class Provider(CompanyProvider):
         "Azizi Bank",
         "Bank-e-Millie Afghan",
         "Da Afghanistan Bank",
-        "First MicroFinance Bank-Afghanistan",
+        "First MicroFinance Bank",
         "Ariana Afghan Airlines",
         "Kam Air",
         "East Horizon Airlines",
@@ -25,8 +25,8 @@ class Provider(CompanyProvider):
         "Pashtany Bank",
         "Baghlan Sugar Factory",
         "Bayat Power",
-        "AZ Corporation",
-        "Salam Afghan Telecom",
+        "Alokozay Group",
+        "Salaam Telecom",
         "ATOMA Telecom",
     )
 

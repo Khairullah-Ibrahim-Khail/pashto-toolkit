@@ -293,7 +293,7 @@ def test_alef_madda_is_preserved(provider_type):
 #: Words genuinely used for either sex in Afghanistan, so they belong in both
 #: name pools: fortune, meadow, plane tree, river, jewel, flower, covenant.
 UNISEX_LATIN = {"Bakht", "Chaman", "Chinar", "Darya", "Gohar", "Gul", "Paiman", "Ugay"}
-UNISEX_PASHTO = {"امید", "بخت", "دریا", "سپین ګل", "لمر", "پیمان", "چمن", "چنار", "ښائسته", "ګل"}
+UNISEX_PASHTO = {"امید", "بخت", "دریا", "سپین ګل", "لمر", "پیمان", "چمن", "چنار", "ښایسته", "ګل"}
 
 
 def test_the_name_pools_only_overlap_on_unisex_names():

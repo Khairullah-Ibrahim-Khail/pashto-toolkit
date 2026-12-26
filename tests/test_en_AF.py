@@ -86,6 +86,9 @@ def test_country_code_is_afghanistan(en):
     assert en.current_country() == "Afghanistan"
 
 
-def test_postcode_is_five_digits(en):
+def test_postcode_is_an_afghan_four_digit_code(en):
+    """Four digits: a province code from 10 to 43, then 01-99."""
     for _ in range(REPEAT):
-        assert re.fullmatch(r"\d{5}", en.postcode())
+        code = en.postcode()
+        assert re.fullmatch(r"\d{4}", code), code
+        assert 10 <= int(code[:2]) <= 43 and code[2:] != "00", code

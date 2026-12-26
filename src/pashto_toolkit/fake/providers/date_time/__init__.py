@@ -6,6 +6,7 @@ from datetime import timezone as _timezone
 from typing import Optional, Sequence, Union
 
 from ...core import BaseProvider, date_between, datetime_between
+from ...solar import to_solar
 
 DateLike = Union[date, datetime]
 
@@ -13,9 +14,9 @@ DateLike = Union[date, datetime]
 class Provider(BaseProvider):
     """Dates and times, with locale month and weekday names.
 
-    ``month_names`` is indexed by calendar month, so slot 0 is unused and
-    slots 1..12 hold the names. ``day_names`` starts on Saturday, which is
-    how the Afghan week runs.
+    ``month_names`` holds the months of the Afghan solar calendar, indexed
+    by solar month: slot 0 is unused, slot 1 is Hamal and slot 12 is Hut.
+    ``day_names`` starts on Saturday, which is how the Afghan week runs.
     """
 
     day_names: Sequence[str] = ()
@@ -98,8 +99,8 @@ class Provider(BaseProvider):
         return f"{self.date_object().day:02d}"
 
     def month_name(self) -> str:
-        """The locale month name for a random date."""
-        return self.month_names[self.date_object().month]
+        """The solar month a random date falls in, by its locale name."""
+        return self.month_names[to_solar(self.date_object())[1]]
 
     def day_of_week(self) -> str:
         """The locale weekday name, with the week starting on Saturday."""

@@ -1,40 +1,21 @@
-# isbn_provider_ps_af.py  (Pashto - ps_AF)
-
 from .. import Provider as ISBNProvider
 
 
 class Provider(ISBNProvider):
-    """Custom ISBN provider for Pashto Afghanistan locale."""
+    """ISBNs in Afghanistan's own registration group, 978-9936.
+
+    Registrant ranges are those the International ISBN Agency publishes for
+    the group (RangeMessage.xml): 0-1, 20-39, 400-799 and 8000-9999. The
+    five digits after the group hold the registrant and the publication.
+    """
 
     rules = {
-        # EAN prefix
         "978": {
-            # Registration group: English-speaking (0) and Pakistan (969) – commonly used in Afghanistan
-            "0": [
-                ("0000000", "1999999", 2),
-                ("2000000", "2279999", 3),
-                ("2280000", "2289999", 4),
-                ("2290000", "6479999", 3),
-                ("6480000", "6489999", 7),
-                ("6490000", "6999999", 3),
-                ("7000000", "8499999", 4),
-                ("8500000", "8999999", 5),
-                ("9000000", "9499999", 6),
-                ("9500000", "9999999", 7),
-            ],
-            "969": [  # Pakistan group – frequently used for Afghan publications
-                ("000000", "299999", 3),
-                ("300000", "599999", 4),
-                ("600000", "899999", 5),
-                ("900000", "999999", 6),
+            "9936": [
+                ("00000", "19999", 1),
+                ("20000", "39999", 2),
+                ("40000", "79999", 3),
+                ("80000", "99999", 4),
             ],
         },
-        "979": {  # ISBN-13 alternative prefix (less common but valid)
-            "0": [
-                ("0000000", "1999999", 4),
-                ("2000000", "5999999", 5),
-                ("6000000", "8999999", 6),
-                ("9000000", "9999999", 7),
-            ],
-        }
     }

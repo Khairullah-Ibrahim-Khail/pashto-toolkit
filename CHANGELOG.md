@@ -4,10 +4,43 @@
 
 First release: Afghan test data in Pashto script (`pa_AF`) and Latin transliteration (`en_AF`), with **no runtime dependencies**.
 
-- 18 provider types, 144 formatters, per locale.
+- 25 provider types (18 with Afghan data per locale, 7 language-independent) and 287 formatters per locale.
 - Own generator core: seeded RNG, provider registration and dispatch, `{{token}}` template expansion, and `numerify`/`lexify`/`bothify` placeholder expansion.
-- Own check-digit implementations, all verified against reference values: Luhn (national ID, card numbers), GS1 (EAN-13, EAN-8, UPC-A), ISBN-10, ISBN-13, and ISO 13616 mod-97 (IBAN).
+- Own check-digit implementations, all verified against reference values: Luhn (national ID, card numbers), GS1 (EAN-13, EAN-8, UPC-A, UPC-E), ISBN-10, ISBN-13, SBN, and ISO 13616 mod-97 (IBAN).
+- Afghan solar calendar conversion (`pashto_toolkit.fake.solar`), so `month_name()` is the solar month of the date.
 - Seeding reproduces a run exactly.
+
+### Corrected before release (audit, December 2026)
+
+A full audit called every formatter thousands of times in both locales, re-checked every check digit with an independent library, and compared the district tables with the published list. Each defect below now has a regression test in `tests/test_audit_regressions.py`, and each of those tests fails on the code as it was.
+
+Code:
+
+- `e164()` dropped the country code from numbers written in national form (`+776031372`). It now always gives `+93` and nine digits.
+- Landlines had eight national digits (`020 ### ###`); every Afghan number has nine. Area codes for Kandahar (30) and Jalalabad (60) were added, and `mobile_number()` no longer returns landlines.
+- `upc_a()` produced a wrong check digit every time: the `en_AF` override built an EAN-13 with prefix `622`, which GS1 assigns to Egypt, then cut off its first digit. The override is gone; Afghanistan has no GS1 prefix of its own.
+- `upc_e()` computed its check digit over its own seven digits instead of the UPC-A it expands to, so 43% were wrong.
+- `passport_dates()` and `passport_full()` raised `ValueError` when the issue date was 29 February (about one call in 1,600).
+- Passport validity came from a US rule and ran 1 to 9 years. Afghan passports run 5 or 10 years, a minor's 5. Numbers now begin with P (since 2018) or O (before). The passport provider's private copy of the name lists was removed; holders come from the person provider.
+- `passport_gender(seed=...)` reseeded the whole generator; it now uses a private generator for that call.
+- `local_latlng()` drew from a rectangle, about half of which lies in Iran, Pakistan, Tajikistan, Uzbekistan or Turkmenistan. It now samples inside Afghanistan's border, simplified from Natural Earth (public domain).
+- ISBNs used groups 0 and 969 (Pakistan) and 979-0, which is reserved for printed music. They now use Afghanistan's group, 978-9936, split at the published registrant ranges. `sbn9()` had the wrong check character.
+- `month_name()` looked the solar month up by Gregorian month number, so January came out as Hamal. It now converts the date.
+- Postcodes were five digits; Afghan postcodes are four.
+- Name generation could stack a two-word title (`بي بي`) in front of a name that already began with it.
+
+Data:
+
+- Districts were rebuilt from the published list into one table shared by both locales. At least ten were under the wrong province (Chisht-e Sharif under Kabul, Saydabad under Bamyan, Arghistan under Paktika, Nawur under Daykundi, Kama under Kunar and others), five were listed twice under different spellings, and major districts such as Shindand, Maiwand, Daman, Chahar Asyab and Marjah were missing. The Pashto and English tables also disagreed on the number of districts.
+- Pashto addresses spelled ولسوالي as ولسوالی, used the Latin comma, and named a district together with a different district's city.
+- `en_AF` surnames included Iranian names (Khomeini, Pahlavi, Shirazi, Tehrani and dozens more), place and language names (Jalalabad, Nangarhar, Dari, Farsi). The "Tajik" pool held Uzbek and Tajikistani spellings (Otabek, Ulugbek) rather than Afghan ones.
+- `en_AF` female honorifics included kinship words — Mor (mother), Khor (sister), Nia (grandmother), Tror (aunt) — so names read as "Grandmother Kalsoom".
+- Titles were listed as given names (ښاغلې, پوهاند, حاجی, ملا, Haji, Mullah), alongside fragments (عبدال, ذبی, Abdul), an English name (Grant) and men's names in the women's pool (امید, پیمان, کاوش).
+- Women's names were spelled up to four ways (ملالي, ملالئ, ملالۍ); they now use the standard ۍ. Men's names in -ay used ې; they now use ی. Tribal surnames in -zay now end in ی (احمدزی).
+- Seven Pashto colour names were defined twice, so the second silently replaced the first, and most colour words were Dari (سبز, آبی, تیره, روشن). The `en_AF` table defined Dark Cyan twice.
+- The Pashto job list held words that are not occupations (تخم, رنګ, حلوا, کتابتون), a plural and a duplicate spelling.
+- The bank list held Kabul Bank, which collapsed in 2010, and Standard Chartered, which has left; the two locales listed different banks. Company names now match the bank names.
+- Day names are those in everyday and official use (شنبه … جمعه) rather than coined forms.
 
 ### Origin
 

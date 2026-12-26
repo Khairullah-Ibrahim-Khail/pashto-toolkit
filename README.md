@@ -9,12 +9,12 @@ from pashto_toolkit import PashtoFaker
 
 fake = PashtoFaker()                  # pa_AF, Pashto script
 
-fake.name()                           # 'بی بی نجیبه افغان'
-fake.province()                       # 'لغمان'
-fake.phone_number()                   # '+93 40 872 510'
-fake.afghan_id()                      # '3041-575-087-425'
-fake.bank_name()                      # 'پښتني بانک'
-fake.pricetag()                       # '19,540 ؋'
+fake.name()                           # 'اولس یار زند'
+fake.province()                       # 'پروان'
+fake.phone_number()                   # '+93 767 929 081'
+fake.afghan_id()                      # '1339-075-793-837'
+fake.bank_name()                      # 'بانک ملي افغان'
+fake.pricetag()                       # '31,809 ؋'
 ```
 
 The same data transliterated, for systems that cannot store Pashto script:
@@ -22,9 +22,9 @@ The same data transliterated, for systems that cannot store Pashto script:
 ```python
 fake = PashtoFaker("en_AF")
 
-fake.name()                           # 'Nia Kalsoom Nimruz'
-fake.province()                       # 'Laghman'
-fake.city()                           # 'Sar-e Pol'
+fake.name()                           # 'Patang Nadiri'
+fake.province()                       # 'Parwan'
+fake.city()                           # 'Tarinkot'
 ```
 
 ## Install
@@ -55,24 +55,27 @@ check digit that validates.
 | Script | Pashto, Arabic script | Latin transliteration |
 | For | Afghan-facing systems, Pashto UI, right-to-left rendering | systems that cannot store Pashto script, logs, URLs, legacy databases |
 
-They share one data set, so the same province list, bank list and calendar
-back both. Side by side:
+Places come from one table: the same provinces, capitals, districts and
+streets back both locales, and so do the banks and the calendar. Personal
+names are separate pools, one in Pashto script and one in Latin script, so a
+`pa_AF` name is not a transliteration of an `en_AF` one. Side by side:
 
 | | `pa_AF` | `en_AF` |
 |---|---|---|
-| `name()` | بی بی نجیبه افغان | Nia Kalsoom Nimruz |
-| `province()` | لغمان | Laghman |
-| `city()` | سرپل | Sar-e Pol |
-| `street_name()` | سړک دارالامان | Darulaman Road |
-| `bank_name()` | پښتني بانک | Pashtany Bank |
-| `company()` | بیات بریښنا شرکت | Bayat Power |
-| `job()` | د هټۍ مرستیال | Firefighter |
-| `month_name()` | وری | Saratān |
-| `day_of_week()` | یونۍ | Manznay |
-| `color_name()` | شیرشکري | Slate Gray |
-| `currency_name()` | پاکستانۍ کلدارې | Indian rupee |
-| `word()` | له | person |
-| `pricetag()` | 19,540 ؋ | AFN 19,540,733 |
+| `name()` | اولس یار زند | Patang Nadiri |
+| `province()` | پروان | Parwan |
+| `city()` | ترینکوټ | Tarinkot |
+| `district()` | کوهستانات | Kohistanat |
+| `street_name()` | خوشال خان سړک | Khushal Khan Road |
+| `address()` | شهیدانو کوڅه 4، زدران ولسوالي، پکتیا ولایت، 2744 | Martyrs Street 4, Zadran District, Paktia Province, 2744 |
+| `bank_name()` | بانک ملي افغان | Bank-e-Millie Afghan |
+| `job()` | کنډکټر | Mayor |
+| `month_name()` | چنګاښ | Sunbula |
+| `day_of_week()` | پنجشنبه | Yakshanba |
+| `color_name()` | کهربایي | Gold |
+| `currency_name()` | امریکایي ډالر | United States dollar |
+| `word()` | عادلانه | night |
+| `pricetag()` | 31,809 ؋ | AFN 31,809 |
 
 Values that are machine-readable in real life stay Latin in both locales,
 because that is what they are: email addresses, usernames, domains,
@@ -80,12 +83,13 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 
 | | both locales |
 |---|---|
-| `email()` | khialay.davlat87@mail.com |
-| `afghan_id()` | 3041-575-087-425 |
-| `phone_number()` | +93 40 872 510 |
-| `iban()` | AF489698142841487463 |
-| `license_plate()` | FA 02 958 |
-| `postcode()` | 56673 |
+| `email()` | roshina.nawab512@gmail.com |
+| `afghan_id()` | 1339-075-793-837 |
+| `phone_number()` | +93 767 929 081 |
+| `iban()` | AF141746814538401916 |
+| `isbn13()` | 978-9936-506-12-1 |
+| `license_plate()` | BM 61 003 |
+| `postcode()` | 2307 |
 
 ## Afghanistan-specific formatters
 
@@ -93,25 +97,41 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
   twelve digits and a Luhn check digit. Also reachable as `ssn()`.
   `afghan_id(separator="")` gives bare digits.
 - **`province()`, `city()`, `district()`** — all 34 provinces, each with its
-  capital and its districts. Pass a province and the rest follows it:
+  capital and its districts, following the district list in use since the
+  2005 reorganisation. Pass a province and the rest follows it:
   `district("کابل")` returns a district of Kabul, not of somewhere else.
-- **`month_name()`, `day_of_week()`** — the Afghan solar calendar,
-  Hamal through Hut, and a week that starts on Saturday.
-- **`phone_number()`** — the mobile ranges in use, +93 70x to 79x, and
-  provincial landline codes. `msisdn()` for the bare E.164 form,
-  `e164()` with the plus.
-- **`license_plate()`** — Afghan province plate codes.
+- **`address()`** — street, district (or the city, for a provincial
+  centre), province and a four-digit postcode. `pa_AF` writes it in Pashto
+  with the Arabic-script comma.
+- **`postcode()`** — four digits: a province code from 10 to 43, then the
+  city or delivery zone (01-50) or the district (51-99).
+- **`month_name()`, `day_of_week()`** — the Afghan solar calendar: the
+  month a date falls in, Hamal (وری) through Hut (کب), converted from the
+  Gregorian date, and a week that starts on Saturday.
+- **`phone_number()`** — nine-digit national numbers: the mobile ranges in
+  use, +93 70x to 79x, and the landline area codes of Kabul, Kandahar,
+  Herat, Mazar-e Sharif and Jalalabad. `mobile_number()` never gives a
+  landline, `msisdn()` gives the bare E.164 digits and `e164()` adds the plus.
+- **`license_plate()`** — Afghan-style plates. Real plates write the
+  province name in script; the two-letter province codes here are an
+  illustrative ASCII stand-in.
 - **`bank_name()`, `iban()`, `swift()`** — banks that operate in
-  Afghanistan. IBANs carry correct ISO 13616 check digits; a BIC is a valid
-  8 or 11 characters.
-- **`passport_number()`, `passport_dates()`** — Afghan passport formats,
-  with validity that depends on the holder's age.
+  Afghanistan, the same list in both locales. Afghanistan has not adopted
+  IBAN, so `iban()` is IBAN-shaped test data with correct ISO 13616 mod-97
+  check digits; a BIC is a valid 8 or 11 characters.
+- **`passport_number()`, `passport_dates()`** — numbers beginning with P,
+  as issued since 2018, or O, as before. A passport runs for 5 or 10 years,
+  a minor's for 5, and is valid on the day it is generated.
+- **`isbn13()`, `isbn10()`** — Afghanistan's own ISBN registration group,
+  978-9936, split at the registrant ranges the ISBN agency publishes.
 - **`pricetag()`** — afghani, with the sign where Afghan prices put it.
-- **`local_latlng()`** — a coordinate inside Afghanistan.
+- **`local_latlng()`** — a coordinate inside Afghanistan's border, not just
+  inside its bounding box.
 
 Every value with a check digit has a correct one: Luhn for IDs and card
-numbers, GS1 for EAN-8, EAN-13, UPC-A and UPC-E, mod-11 for ISBN-10, mod-10
-for ISBN-13, mod-97 for IBAN.
+numbers, GS1 for EAN-8, EAN-13, UPC-A and UPC-E (computed on the expanded
+UPC-A, as GS1 specifies), mod-11 for ISBN-10 and SBN, mod-10 for ISBN-13,
+mod-97 for IBAN. The tests check them with independent implementations.
 
 ## Everything else
 
@@ -160,12 +180,12 @@ and a row ends up with one person's name beside another's email.
 
 ```python
 fake.simple_profile()
-# {'username': 'mirzal.umar739',
-#  'name': 'Mirzal Umar',
-#  'sex': 'M',
-#  'address': ...,
-#  'mail': 'mirzal.umar739@afghanmail.af',
-#  'birthdate': datetime.date(1974, 3, 9)}
+# {'username': 'mursal.nadiri463',          # en_AF
+#  'name': 'Mursal Nadiri',
+#  'sex': 'F',
+#  'address': 'Karte Char Road 892, Farsi District, Herat Province, 3839',
+#  'mail': 'mursal.nadiri463@outlook.com',
+#  'birthdate': datetime.date(1936, 6, 5)}
 
 fake.profile()                      # the full record
 fake.profile(sex="F")               # a woman
@@ -249,11 +269,15 @@ pashto_toolkit/
 └── fake/
     ├── core.py        Generator, BaseProvider, the seeded RNG, {{token}} parsing
     ├── checksums.py   Luhn, GS1, ISBN-10, ISBN-13
+    ├── solar.py       Gregorian to Afghan solar calendar
     └── providers/
         ├── person/
         │   ├── __init__.py   the base provider
         │   ├── pa_AF/        Pashto data
         │   └── en_AF/        transliterated data
+        ├── address/
+        │   └── afghanistan.py  provinces, capitals, districts and streets,
+        │                       each with its Latin and Pashto name
         └── …
 ```
 
@@ -262,13 +286,15 @@ pashto_toolkit/
 Written in standard Afghan Pashto orthography, and tested for it: Pashto
 `ی` rather than Arabic `ي` except word-finally where it is grammatical,
 Pashto `ک` and `ګ` rather than the Arabic and Persian forms, and `آ`
-preserved in the place names that carry it.
+preserved in the place names that carry it. Women's names in -ay end in
+`ۍ` (ملالۍ), men's in `ی` (زلمی), and a tribal surname in -zay ends in `ی`
+(احمدزی). Colours, jobs and day names are Pashto words, not Dari ones.
 
 The data is checked, not just present. Tests assert the script and shape of
 what each formatter returns, verify every check digit, hold the province,
-district and capital tables in agreement, keep the men's and women's name
-pools separate, and reject duplicate entries, which would quietly make some
-names likelier than others.
+district and capital tables in agreement across both locales, keep the
+men's and women's name pools separate, and reject duplicate entries, which
+would quietly make some names likelier than others.
 
 Place names, institutions, the calendar and personal names come from public
 knowledge of Afghanistan.

@@ -2,11 +2,8 @@ from .. import Provider as CurrencyProvider
 
 
 class Provider(CurrencyProvider):
-    """Currency provider for English Afghanistan locale (en_AF)."""
+    """Currencies for the ``en_AF`` locale.
 
-    # The leading digit is `%` (1-9); `#` would allow "AFN 012,228".
-    price_formats = ["%##,###", "%,###,###", "%#,###,###", "%##,###,###"]
-
-    def pricetag(self) -> str:
-        price = self.numerify(self.random_element(self.price_formats))
-        return f"AFN {price}"
+    ``pricetag()`` comes from the base provider: ``AFN`` and an amount drawn
+    from the same range as ``pa_AF`` uses, so the two locales price alike.
+    """

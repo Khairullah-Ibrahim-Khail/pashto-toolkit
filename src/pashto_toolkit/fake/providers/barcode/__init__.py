@@ -6,8 +6,24 @@ from ...checksums import ean_check_digit
 from ...core import BaseProvider
 
 
+def upc_e_to_upc_a_body(upc_e: str) -> str:
+    """Expand a UPC-E number system digit and six digits to the 11-digit
+    UPC-A body they stand for, following the GS1 zero-suppression rules."""
+    if len(upc_e) != 7 or not upc_e.isdigit():
+        raise ValueError("expected the number system digit and six UPC-E digits")
+    system, d = upc_e[0], upc_e[1:]
+    last = d[5]
+    if last in "012":
+        return f"{system}{d[0:2]}{last}0000{d[2:5]}"
+    if last == "3":
+        return f"{system}{d[0:3]}00000{d[3:5]}"
+    if last == "4":
+        return f"{system}{d[0:4]}00000{d[4]}"
+    return f"{system}{d[0:5]}0000{last}"
+
+
 class Provider(BaseProvider):
-    """EAN-8, EAN-13 and UPC-A codes with correct GS1 check digits."""
+    """EAN-8, EAN-13, UPC-A and UPC-E codes with correct GS1 check digits."""
 
     #: (prefix, length) pairs this locale may use for localized codes.
     local_prefixes: Sequence[Tuple[int, int]] = ()
@@ -47,6 +63,10 @@ class Provider(BaseProvider):
         return self.localized_ean(13)
 
     def upc_e(self) -> str:
-        """An 8-digit UPC-E: number system, six digits and a check digit."""
+        """An 8-digit UPC-E: number system 0, six digits and a check digit.
+
+        UPC-E is a zero-suppressed UPC-A, and its check digit is the check
+        digit of the UPC-A it expands to, not of its own seven digits.
+        """
         body = "0" + self.numerify("######")
-        return f"{body}{ean_check_digit(body)}"
+        return f"{body}{ean_check_digit(upc_e_to_upc_a_body(body))}"

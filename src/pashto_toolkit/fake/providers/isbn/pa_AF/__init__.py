@@ -2,4 +2,4 @@ from ..en_AF import Provider as EnAfISBNProvider
 
 
 class Provider(EnAfISBNProvider):
-    """ISBN provider for Afghanistan (pa_AF locale)."""
+    """ISBNs for the ``pa_AF`` locale: Afghanistan's group, 978-9936."""

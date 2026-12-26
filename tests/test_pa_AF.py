@@ -53,7 +53,7 @@ def test_formatter_returns_pashto(pa, formatter):
 def test_address_is_pashto_with_a_postcode(pa):
     for _ in range(REPEAT):
         value = pa.address()
-        assert re.search(r"\d{5}", value), f"no postcode in {value!r}"
+        assert re.search(r"\d{4}$", value), f"no postcode in {value!r}"
         # The street/district/city parts are Pashto; digits are ASCII.
         assert not re.search(r"[A-Za-z]", value), f"Latin letters in {value!r}"
 
@@ -63,9 +63,12 @@ def test_city_follows_the_province_when_one_is_given(pa):
     assert pa.city(province) == pa.city(province), "city() is not a function of its province"
 
 
-def test_postcode_is_five_digits(pa):
+def test_postcode_is_an_afghan_four_digit_code(pa):
+    """Four digits: a province code from 10 to 43, then 01-99."""
     for _ in range(REPEAT):
-        assert re.fullmatch(r"\d{5}", pa.postcode())
+        code = pa.postcode()
+        assert re.fullmatch(r"\d{4}", code), code
+        assert 10 <= int(code[:2]) <= 43 and code[2:] != "00", code
 
 
 def test_phone_numbers_are_afghan(pa):

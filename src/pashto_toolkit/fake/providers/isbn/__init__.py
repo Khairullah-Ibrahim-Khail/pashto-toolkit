@@ -53,12 +53,16 @@ class Provider(BaseProvider):
         return separator.join((group, registrant, publication, isbn10_check_digit(body)))
 
     def sbn9(self, separator: str = "-") -> str:
-        """A 9-character SBN, the pre-1974 form of an ISBN."""
-        isbn = self.isbn10(separator="")
-        # An SBN is an ISBN-10 for group 0 with the group digit removed.
-        body = isbn[1:-1] if isbn.startswith("0") else isbn[:-1]
-        body = body[:8].ljust(8, "0")
-        return separator.join((body[:3], body[3:], isbn10_check_digit(body)))
+        """A 9-character SBN, the pre-1974 form of an ISBN.
+
+        An SBN is a group-0 ISBN-10 with the leading ``0`` dropped, so its
+        check character is that ISBN-10's: prefixing ``0`` gives a valid one.
+        SBNs were only ever issued in the United Kingdom, so this has no
+        Afghan registration group.
+        """
+        body = self.numerify("########")
+        check = isbn10_check_digit(f"0{body}")
+        return separator.join((body[:3], body[3:], check))
 
     def doi(self) -> str:
         """A DOI name: the 10. prefix, a registrant and a suffix."""

@@ -27,7 +27,6 @@ class Provider(ColorProvider):
         ("Cornflower Blue", "#6495ED"),
         ("Cornsilk", "#FFF8DC"),
         ("Crimson", "#DC143C"),
-        ("Dark Cyan", "#00CED1"),
         ("Dark Blue", "#00008B"),
         ("Dark Cyan", "#008B8B"),
         ("Dark Goldenrod", "#B8860B"),
