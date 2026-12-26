@@ -20,3 +20,11 @@ example.ipynb
 *.csv
 # downloaded reference data (re-fetched by run_all.py)
 paper/experiments/data/
+
+# LaTeX build files
+paper/latex/*.aux
+paper/latex/*.bbl
+paper/latex/*.blg
+paper/latex/*.log
+paper/latex/*.out
+paper/latex/*.spl

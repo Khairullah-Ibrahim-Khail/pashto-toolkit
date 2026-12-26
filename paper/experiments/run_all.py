@@ -1,9 +1,12 @@
 """Reproduce every number reported in the paper.
 
-Each claim is checked by a tool that is independent of pashto-toolkit:
+Each claim is checked by a tool that is independent of the library:
 python-stdnum (check digits), Google's libphonenumber (phone numbers),
 jdatetime (solar calendar), Natural Earth's detailed 1:10m outline of
-Afghanistan (coordinates), and the installed Faker and Mimesis packages (locale coverage).
+Afghanistan (coordinates), Afghan Post's official postcode list (addresses),
+and the installed Faker and Mimesis packages (locale coverage). Experiments
+E11 and E12 run the same checks on earlier versions of the library, taken
+from its git history, to measure what the validation work changed.
 
     pip install -r paper/experiments/requirements.txt
     python paper/experiments/run_all.py            # writes results.json, results.md
@@ -19,6 +22,7 @@ import json
 import os
 import platform
 import random
+import re
 import statistics
 import subprocess
 import sys
@@ -320,8 +324,8 @@ def e9_performance():
     from pashto_toolkit import PashtoFaker
 
     rows = {}
-    for label, f in (("pashto-toolkit pa_AF", PashtoFaker("pa_AF", seed=1)),
-                     ("pashto-toolkit en_AF", PashtoFaker("en_AF", seed=1)),
+    for label, f in (("Pashto Faker pa_AF", PashtoFaker("pa_AF", seed=1)),
+                     ("Pashto Faker en_AF", PashtoFaker("en_AF", seed=1)),
                      ("Faker en_US", Faker("en_US")), ("Faker fa_IR", Faker("fa_IR"))):
         rows[label] = {m: _bench(getattr(f, m)) for m in ("name", "address", "phone_number")}
     imports = {}
@@ -367,6 +371,134 @@ def e10_inventory():
     )
 
 
+# --------------------------------------------------------------- E11, E12, E13
+REPO = HERE.parents[1]
+#: Versions compared: before the validation audit, before the coherence work,
+#: and the version being measured (the working tree).
+VERSIONS = {"before audit": "63d0c79", "before coherence work": "bc722e2", "current": None}
+
+
+def _version_src(commit):
+    """The ``src`` folder of ``commit`` (exported once into data/), or the working tree's."""
+    if commit is None:
+        return REPO / "src"
+    target = HERE / "data" / f"src_{commit}"
+    if not target.exists():
+        target.mkdir(parents=True)
+        archive = subprocess.run(["git", "archive", commit, "src"], cwd=REPO, capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(target)], input=archive, check=True)
+    return target / "src"
+
+
+def _probe(kind, commit, *args):
+    env = dict(os.environ, PYTHONPATH=str(_version_src(commit)), PYTHONDONTWRITEBYTECODE="1")
+    out = subprocess.run([sys.executable, str(HERE / "probes.py"), kind, *map(str, args)], env=env,
+                         capture_output=True, text=True, check=True, cwd=HERE)
+    return json.loads(out.stdout)
+
+
+def _reference():
+    """Official tables from the current tree, written for the probe processes."""
+    sys.path.insert(0, str(REPO / "src"))
+    from pashto_toolkit.fake.providers.address.afghanistan import KABUL_STREETS, PROVINCES
+    from pashto_toolkit.fake.providers.address.postcodes import CITY, DISTRICT
+    from pashto_toolkit.fake.providers.person.names import FAMILY_NAMES, FEMALE_FIRST_NAMES, MALE_FIRST_NAMES
+
+    capital = {p[0]: c[0] for p, c, _ in PROVINCES}
+    owner = {code: (prov, capital[prov]) for prov, codes in CITY.items() for code in codes}
+    owner.update({code: key for key, codes in DISTRICT.items() for code in codes})
+    male = {pa for _, pa in MALE_FIRST_NAMES}
+    female = {pa for _, pa in FEMALE_FIRST_NAMES}
+    # every Kabul street name any version has used, in full, so earlier versions
+    # are judged too ("Maiwand" alone would also match Maiwand District, Kandahar)
+    kabul = sorted({en for en, _ in KABUL_STREETS} | {
+        "Maiwand Avenue", "Wazir Akbar Khan Street", "Macrorayan Street", "Karte Char Road",
+        "Pul-e Mahmud Khan Road", "Khushal Khan Road", "Nader Khan Road", "Nadir Khan Road",
+        "Shir Shah Suri Road", "Sher Shah Suri Road"})
+    ref = {
+        "postcode_owner": owner, "kabul_streets": kabul,
+        "latin_male": {pa: en for en, pa in MALE_FIRST_NAMES},
+        "latin_female": {pa: en for en, pa in FEMALE_FIRST_NAMES},
+        "latin_family": {pa: en for en, pa in FAMILY_NAMES},
+        "female_only_pa": sorted(female - male), "male_only_pa": sorted(male - female),
+    }
+    path = HERE / "data" / "reference.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(ref, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def e11_coherence():
+    """Coherence rules, per version: share of records that pass each one."""
+    ref = _reference()
+    n = min(N, 20000)
+    record("E11_coherence", n=n, versions={label: commit or "working tree" for label, commit in VERSIONS.items()},
+           results={label: _probe("coherence", commit, n, ref) for label, commit in VERSIONS.items()})
+
+
+def e12_validation_over_versions():
+    """Independent validators, per version: share of values they accept."""
+    n = min(N, 20000)
+    record("E12_validation_over_versions", n=n,
+           results={label: _probe("validate", commit, n) for label, commit in VERSIONS.items()})
+
+
+def e13_coverage():
+    """How much of Afghanistan the address data covers, per province."""
+    from pashto_toolkit.fake.providers.address.afghanistan import PROVINCES
+    from pashto_toolkit.fake.providers.address.postcodes import CITY, DISTRICT
+    from pashto_toolkit.fake.providers.address.villages import by_postcode
+
+    villages = by_postcode()
+    per_province = {}
+    for (province, _), _, districts in PROVINCES:
+        linked = [d for d, _ in districts[1:] if (province, d) in DISTRICT]
+        codes = [c for d in linked for c in DISTRICT[(province, d)]]
+        per_province[province] = {
+            "districts": len(districts), "districts_with_postcode": len(linked) + 1,  # + the capital
+            "city_postcodes": len(CITY[province]),
+            "villages": sum(len(villages.get(c, [])) for c in codes),
+        }
+    record("E13_coverage", provinces=len(per_province),
+           districts=sum(v["districts"] for v in per_province.values()),
+           districts_with_postcode=sum(v["districts_with_postcode"] for v in per_province.values()),
+           postcodes=sum(map(len, CITY.values())) + sum(map(len, DISTRICT.values())),
+           villages=sum(v["villages"] for v in per_province.values()),
+           provinces_with_villages=sum(1 for v in per_province.values() if v["villages"]),
+           per_province=per_province)
+
+
+def e14_faker_coherence():
+    """The same coherence questions asked of Faker, judged by Faker's own tables."""
+    from faker import Faker
+    from faker.providers.address.en_US import Provider as UsAddress
+
+    out = {"faker_version": md.version("faker")}
+    n = min(N, 20000)
+    for loc in ("en_US", "fa_IR"):
+        fake = Faker(loc)
+        fake.seed_instance(SEED)
+        same = own = 0
+        for _ in range(n):
+            p = fake.profile()
+            same += p["residence"] == p["address"]
+            parts = [w.lower() for w in p["name"].replace(".", " ").split() if len(w) > 2]
+            own += any(w in p["username"].lower() for w in parts)
+        out[loc] = {"n": n, "residence_equals_address": same / n, "username_from_own_name": own / n}
+    fake = Faker("en_US")
+    fake.seed_instance(SEED)
+    ranges = UsAddress.states_postcode
+    checked = inside = 0
+    for _ in range(n):
+        m = re.search(r", ([A-Z]{2}) (\d{5})$", fake.address())
+        if m and m.group(1) in ranges:
+            lo, hi = ranges[m.group(1)]
+            checked += 1
+            inside += lo <= int(m.group(2)) <= hi
+    out["en_US_zip_in_state"] = {"addresses_checked": checked, "rate": inside / checked}
+    record("E14_faker_coherence", **out)
+
+
 def main():
     random.seed(SEED)
     RESULTS["meta"] = {
@@ -387,6 +519,10 @@ def main():
     e8_profiles()
     e9_performance()
     e10_inventory()
+    e11_coherence()
+    e12_validation_over_versions()
+    e13_coverage()
+    e14_faker_coherence()
     (HERE / "results.json").write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False, default=str),
                                        encoding="utf-8")
     print("wrote", HERE / "results.json")

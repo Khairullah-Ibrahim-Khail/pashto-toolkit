@@ -7,7 +7,7 @@
     "n_samples": 100000,
     "seed": 2026,
     "pashto_toolkit": "0.1.0",
-    "git_commit": "3bc4a4c"
+    "git_commit": "aa437fe"
   },
   "experiments": {
     "E1_locale_coverage": {
@@ -274,7 +274,7 @@
     },
     "E5_coordinates": {
       "n": 20000,
-      "inside_10m_border": 20000,
+      "inside_10m_outline": 20000,
       "rate": 1.0,
       "reference": "Natural Earth 1:10m admin-0",
       "reference_vertices": 1530,
@@ -283,14 +283,14 @@
     "E6_orthography": {
       "fields": 18,
       "samples": 360000,
-      "characters": 4139879,
+      "characters": 3980792,
       "forbidden_letter_hits": {},
       "samples_with_latin_letters": 0
     },
     "E7_reproducibility": {
       "processes": 4,
       "distinct_digests": 1,
-      "digest": "29200d1a26a7d81b579d60c2bbb79d0454037bef705334c95ef2fedb21eb3b62"
+      "digest": "58fb5ad2c48819b4940167473d36469e3e998b399b555f2bea06df150f3ba900"
     },
     "E8_profiles": {
       "results": {
@@ -306,30 +306,30 @@
     },
     "E9_performance": {
       "calls_per_second": {
-        "pashto-toolkit pa_AF": {
-          "name": 549520,
-          "address": 207980,
-          "phone_number": 229138
+        "Pashto Faker pa_AF": {
+          "name": 490146,
+          "address": 134876,
+          "phone_number": 216871
         },
-        "pashto-toolkit en_AF": {
-          "name": 527004,
-          "address": 213484,
-          "phone_number": 235793
+        "Pashto Faker en_AF": {
+          "name": 444804,
+          "address": 187846,
+          "phone_number": 221130
         },
         "Faker en_US": {
-          "name": 136697,
-          "address": 30972,
-          "phone_number": 113550
+          "name": 123636,
+          "address": 28386,
+          "phone_number": 106726
         },
         "Faker fa_IR": {
-          "name": 162960,
-          "address": 26039,
-          "phone_number": 166964
+          "name": 155185,
+          "address": 25038,
+          "phone_number": 154092
         }
       },
       "process_start_plus_import_seconds": {
-        "pashto_toolkit": 0.026,
-        "faker": 0.115
+        "pashto_toolkit": 0.027,
+        "faker": 0.122
       }
     },
     "E10_inventory": {
@@ -339,23 +339,341 @@
         "ruff>=0.5; extra == \"dev\""
       ],
       "formatters_per_locale": {
-        "pa_AF": 287,
-        "en_AF": 287
+        "pa_AF": 288,
+        "en_AF": 288
       },
-      "python_files": 69,
-      "lines_of_code": 5139,
-      "tests": 361,
+      "python_files": 73,
+      "lines_of_code": 23518,
+      "tests": 382,
       "provinces": 34,
       "districts": 409,
-      "pashto_male_given": 372,
-      "pashto_female_given": 244,
-      "pashto_family": 93,
-      "latin_male_given": 372,
-      "latin_female_given": 236,
-      "latin_family": 220,
-      "jobs_pa": 131,
+      "pashto_male_given": 374,
+      "pashto_female_given": 237,
+      "pashto_family": 128,
+      "latin_male_given": 374,
+      "latin_female_given": 237,
+      "latin_family": 128,
+      "jobs_pa": 135,
       "colours_pa": 139,
       "banks": 11
+    },
+    "E11_coherence": {
+      "n": 20000,
+      "versions": {
+        "before audit": "63d0c79",
+        "before coherence work": "bc722e2",
+        "current": "working tree"
+      },
+      "results": {
+        "before audit": {
+          "n": 20000,
+          "Postcode is an official Afghan Post code": 0.0,
+          "Postcode belongs to the address's district and province": 0.0,
+          "Kabul street appears only in Kabul": 0.6552,
+          "Username built from the person's own name": 0.0,
+          "Given name matches the recorded sex": 0.9879,
+          "Residence and address are one place": 0.0,
+          "Person with a job is of working age (18-65)": 0.40975
+        },
+        "before coherence work": {
+          "n": 20000,
+          "Postcode is an official Afghan Post code": 0.0,
+          "Postcode belongs to the address's district and province": 0.0,
+          "Kabul street appears only in Kabul": 0.5945,
+          "Username built from the person's own name": 0.0,
+          "Given name matches the recorded sex": 0.9897,
+          "Residence and address are one place": 0.0,
+          "Person with a job is of working age (18-65)": 0.41555
+        },
+        "current": {
+          "n": 20000,
+          "Postcode is an official Afghan Post code": 1.0,
+          "Postcode belongs to the address's district and province": 1.0,
+          "Kabul street appears only in Kabul": 1.0,
+          "Username built from the person's own name": 1.0,
+          "Given name matches the recorded sex": 1.0,
+          "Residence and address are one place": 1.0,
+          "Person with a job is of working age (18-65)": 1.0
+        }
+      }
+    },
+    "E12_validation_over_versions": {
+      "n": 20000,
+      "results": {
+        "before audit": {
+          "National ID (Luhn)": 1.0,
+          "Card number (Luhn)": 1.0,
+          "EAN-13": 1.0,
+          "EAN-8": 1.0,
+          "UPC-A": 0.0,
+          "UPC-E": 0.5747,
+          "ISBN-13, Afghan group": 0.0,
+          "ISBN-10": 1.0,
+          "IBAN (MOD 97-10)": 1.0,
+          "SWIFT/BIC": 1.0,
+          "Phone number": 0.77015,
+          "E.164 number": 0.3878
+        },
+        "before coherence work": {
+          "National ID (Luhn)": 1.0,
+          "Card number (Luhn)": 1.0,
+          "EAN-13": 1.0,
+          "EAN-8": 1.0,
+          "UPC-A": 1.0,
+          "UPC-E": 1.0,
+          "ISBN-13, Afghan group": 1.0,
+          "ISBN-10": 1.0,
+          "IBAN (MOD 97-10)": 1.0,
+          "SWIFT/BIC": 1.0,
+          "Phone number": 1.0,
+          "E.164 number": 1.0
+        },
+        "current": {
+          "National ID (Luhn)": 1.0,
+          "Card number (Luhn)": 1.0,
+          "EAN-13": 1.0,
+          "EAN-8": 1.0,
+          "UPC-A": 1.0,
+          "UPC-E": 1.0,
+          "ISBN-13, Afghan group": 1.0,
+          "ISBN-10": 1.0,
+          "IBAN (MOD 97-10)": 1.0,
+          "SWIFT/BIC": 1.0,
+          "Phone number": 1.0,
+          "E.164 number": 1.0
+        }
+      }
+    },
+    "E13_coverage": {
+      "provinces": 34,
+      "districts": 409,
+      "districts_with_postcode": 405,
+      "postcodes": 1354,
+      "villages": 17775,
+      "provinces_with_villages": 34,
+      "per_province": {
+        "Badakhshan": {
+          "districts": 28,
+          "districts_with_postcode": 28,
+          "city_postcodes": 9,
+          "villages": 1028
+        },
+        "Badghis": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 7,
+          "villages": 273
+        },
+        "Baghlan": {
+          "districts": 15,
+          "districts_with_postcode": 15,
+          "city_postcodes": 7,
+          "villages": 530
+        },
+        "Balkh": {
+          "districts": 15,
+          "districts_with_postcode": 14,
+          "city_postcodes": 12,
+          "villages": 424
+        },
+        "Bamyan": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 5,
+          "villages": 950
+        },
+        "Daykundi": {
+          "districts": 9,
+          "districts_with_postcode": 9,
+          "city_postcodes": 4,
+          "villages": 1024
+        },
+        "Farah": {
+          "districts": 11,
+          "districts_with_postcode": 11,
+          "city_postcodes": 9,
+          "villages": 411
+        },
+        "Faryab": {
+          "districts": 14,
+          "districts_with_postcode": 14,
+          "city_postcodes": 11,
+          "villages": 304
+        },
+        "Ghazni": {
+          "districts": 19,
+          "districts_with_postcode": 18,
+          "city_postcodes": 7,
+          "villages": 1683
+        },
+        "Ghor": {
+          "districts": 11,
+          "districts_with_postcode": 11,
+          "city_postcodes": 5,
+          "villages": 1121
+        },
+        "Helmand": {
+          "districts": 14,
+          "districts_with_postcode": 14,
+          "city_postcodes": 17,
+          "villages": 691
+        },
+        "Herat": {
+          "districts": 16,
+          "districts_with_postcode": 16,
+          "city_postcodes": 112,
+          "villages": 809
+        },
+        "Jowzjan": {
+          "districts": 11,
+          "districts_with_postcode": 11,
+          "city_postcodes": 5,
+          "villages": 124
+        },
+        "Kabul": {
+          "districts": 15,
+          "districts_with_postcode": 15,
+          "city_postcodes": 634,
+          "villages": 346
+        },
+        "Kandahar": {
+          "districts": 17,
+          "districts_with_postcode": 17,
+          "city_postcodes": 15,
+          "villages": 1225
+        },
+        "Kapisa": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 5,
+          "villages": 285
+        },
+        "Khost": {
+          "districts": 13,
+          "districts_with_postcode": 13,
+          "city_postcodes": 8,
+          "villages": 295
+        },
+        "Kunar": {
+          "districts": 16,
+          "districts_with_postcode": 16,
+          "city_postcodes": 8,
+          "villages": 351
+        },
+        "Kunduz": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 9,
+          "villages": 147
+        },
+        "Laghman": {
+          "districts": 6,
+          "districts_with_postcode": 6,
+          "city_postcodes": 11,
+          "villages": 245
+        },
+        "Logar": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 5,
+          "villages": 232
+        },
+        "Maidan Wardak": {
+          "districts": 9,
+          "districts_with_postcode": 9,
+          "city_postcodes": 6,
+          "villages": 1080
+        },
+        "Nangarhar": {
+          "districts": 22,
+          "districts_with_postcode": 22,
+          "city_postcodes": 11,
+          "villages": 572
+        },
+        "Nimroz": {
+          "districts": 5,
+          "districts_with_postcode": 5,
+          "city_postcodes": 5,
+          "villages": 101
+        },
+        "Nuristan": {
+          "districts": 8,
+          "districts_with_postcode": 8,
+          "city_postcodes": 2,
+          "villages": 98
+        },
+        "Paktia": {
+          "districts": 15,
+          "districts_with_postcode": 15,
+          "city_postcodes": 7,
+          "villages": 396
+        },
+        "Paktika": {
+          "districts": 19,
+          "districts_with_postcode": 19,
+          "city_postcodes": 3,
+          "villages": 453
+        },
+        "Panjshir": {
+          "districts": 8,
+          "districts_with_postcode": 8,
+          "city_postcodes": 4,
+          "villages": 121
+        },
+        "Parwan": {
+          "districts": 10,
+          "districts_with_postcode": 10,
+          "city_postcodes": 7,
+          "villages": 503
+        },
+        "Samangan": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 4,
+          "villages": 306
+        },
+        "Sar-e Pol": {
+          "districts": 7,
+          "districts_with_postcode": 7,
+          "city_postcodes": 6,
+          "villages": 236
+        },
+        "Takhar": {
+          "districts": 17,
+          "districts_with_postcode": 17,
+          "city_postcodes": 7,
+          "villages": 402
+        },
+        "Uruzgan": {
+          "districts": 5,
+          "districts_with_postcode": 5,
+          "city_postcodes": 5,
+          "villages": 238
+        },
+        "Zabul": {
+          "districts": 12,
+          "districts_with_postcode": 10,
+          "city_postcodes": 5,
+          "villages": 771
+        }
+      }
+    },
+    "E14_faker_coherence": {
+      "faker_version": "40.83.0",
+      "en_US": {
+        "n": 20000,
+        "residence_equals_address": 0.0,
+        "username_from_own_name": 0.00765
+      },
+      "fa_IR": {
+        "n": 20000,
+        "residence_equals_address": 0.0,
+        "username_from_own_name": 0.0
+      },
+      "en_US_zip_in_state": {
+        "addresses_checked": 17858,
+        "rate": 0.014223317280770522
+      }
     }
   }
 }
