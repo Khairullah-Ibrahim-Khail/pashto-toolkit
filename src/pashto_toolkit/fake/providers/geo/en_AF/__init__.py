@@ -55,7 +55,7 @@ class Provider(GeoProvider):
 
     The outline is simplified, and Natural Earth's detailed 1:10m line lies at
     most 5.9 km inside it, so the 7 km margin keeps every point within the
-    detailed outline too (checked in paper/experiments/run_all.py, E5).
+    detailed outline too (checked in the paper's experiment E5).
     """
 
     #: Minimum distance, in km, between a generated point and the outline.

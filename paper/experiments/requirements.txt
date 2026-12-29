@@ -1,8 +1,0 @@
-faker==40.83.0
-mimesis==23.0.0
-python-stdnum
-phonenumbers
-jdatetime
-pytest
-matplotlib
-openpyxl

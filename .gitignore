@@ -18,13 +18,10 @@ example.py
 example *.py
 example.ipynb
 *.csv
-# downloaded reference data (re-fetched by run_all.py)
-paper/experiments/data/
-
-# LaTeX build files
-paper/latex/*.aux
-paper/latex/*.bbl
-paper/latex/*.blg
-paper/latex/*.log
-paper/latex/*.out
-paper/latex/*.spl
+# research material: the paper, experiments, reviews and cover letter are kept
+# in the author's private repository; the submitted paper and its scripts stay
+# reachable at the git tag softwarex-submission
+paper/
+review/
+review.md
+second review.md
