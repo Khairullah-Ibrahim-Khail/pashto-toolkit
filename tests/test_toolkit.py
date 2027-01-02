@@ -79,3 +79,35 @@ def test_readme_examples_are_true():
     for value in shown:
         assert f"'{value}'" in readme, value
     assert str(st.stem(["کورونه", "خبرونه"])) in readme
+
+
+def test_pypi_page_examples_are_true():
+    """README-pypi.md is the PyPI page; every output on it must be real."""
+    import ast
+    import re
+
+    from pashto_faker import PashtoFaker
+    from pashto_stemmer import PashtoStemmer
+
+    page = (ROOT / "README-pypi.md").read_text(encoding="utf-8")
+    fake, n = None, 0
+    st = PashtoStemmer()
+    for line in page.splitlines():
+        start = re.match(r'fake = PashtoFaker\("(\w+)", seed=(\d+)\)', line)
+        if start:
+            fake = PashtoFaker(start.group(1), seed=int(start.group(2)))
+        call = re.match(r"fake\.(\w+)\(\)\s+# '(.*)'$", line)
+        if call:
+            assert getattr(fake, call.group(1))() == call.group(2), line
+            n += 1
+        stem = re.match(r"st\.stem\((.+?)\)\s+# (.+)$", line)
+        if stem:
+            assert st.stem(ast.literal_eval(stem.group(1))) == ast.literal_eval(stem.group(2)), line
+            n += 1
+    assert n >= 10
+    record = PashtoFaker("ps_AF", seed=11).profile(fields=["name", "job", "address", "mail"], safe_mail=True)
+    for key, value in record.items():
+        assert f"'{key}': '{value}'" in page, key
+    for word, stemmed in re.findall(r"^\| (\S+) \| (\S+) \|$", page, re.M):
+        if word != "word" and not word.startswith("-"):
+            assert st.stem(word) == stemmed, word

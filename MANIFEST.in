@@ -1,3 +1,4 @@
 include CHANGELOG.md
 include CONTRIBUTING.md
 recursive-include tests *.py
+include README-pypi.md

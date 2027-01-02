@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pashto-toolkit"
-version = "0.3.1"
+version = "0.3.2"
 description = "The Pashto language tools in one install: Pashto Faker and Pashto Stemmer, with more to come"
-readme = "README.md"
+readme = "README-pypi.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -32,8 +32,8 @@ classifiers = [
 # Every dependency is one of the toolkit's tools, written as name>=version.
 # tools/sync_tools.py raises each minimum to the tool's newest release.
 dependencies = [
-    "pashto-faker>=0.2.1",
-    "pashto-stemmer>=0.1.2",
+    "pashto-faker>=0.2.2",
+    "pashto-stemmer>=0.1.3",
 ]
 
 [project.optional-dependencies]

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- The PyPI page is short and written for new users, with a first example of
+  each tool; the full documentation stays on GitHub.
+- Installs Pashto Faker 0.2.2 and Pashto Stemmer 0.1.3 or newer. Stemmer
+  0.1.3 saves CSV files so that Excel shows Pashto letters correctly.
+
 ## 0.3.1
 
 - The package page shows examples of both tools, and a test keeps them true.
