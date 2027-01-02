@@ -155,10 +155,9 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 - **`pricetag()`** — afghani, with the sign where Afghan prices put it.
 - **`local_latlng()`** — a coordinate inside Afghanistan, not just inside
   its bounding box, and at least 7 km inside the outline used. In the east
-  and south that outline follows the Durand Line (فرضي کرښه, "the imaginary
-  line"), which Afghanistan has never recognised. The outline only keeps
-  generated points inside the area Afghanistan administers; it makes no
-  claim about where the country ends.
+  and south that outline follows the Durand Line, which Afghanistan has never
+  recognised. The outline only keeps generated points inside the area
+  Afghanistan administers; it makes no claim about where the country ends.
 
 Every value with a check digit has a correct one: Luhn for IDs and card
 numbers, GS1 for EAN-8, EAN-13, UPC-A and UPC-E (computed on the expanded
