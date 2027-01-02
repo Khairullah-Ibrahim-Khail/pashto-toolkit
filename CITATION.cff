@@ -1,17 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "Pashto Faker: A Dependency-Free Synthetic Data Generator for the Pashto Language"
+message: "If you use this software, please cite it as below. When you use one tool, such as Pashto Faker, please cite that tool as well."
+title: "Pashto Toolkit"
 authors:
   - family-names: "Ibrahim Khail"
     given-names: "Khairullah"
     affiliation: "Institute of Management Sciences (IMSciences), Peshawar"
-version: 0.1.1
+version: 0.2.0
 doi: "10.5281/zenodo.25658400"
 date-released: 2027-01-02
 license: MIT
 repository-code: "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit"
 keywords:
   - Pashto
+  - natural language processing
   - synthetic data
   - test data generation
   - fake data

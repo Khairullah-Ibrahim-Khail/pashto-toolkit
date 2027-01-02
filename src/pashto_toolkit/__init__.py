@@ -1,18 +1,21 @@
-"""Pashto Toolkit — Pashto and Afghan language tooling.
+"""Pashto Toolkit: the Pashto language tools in one install.
 
-Currently ships :mod:`pashto_toolkit.fake`, a generator of realistic Afghan
-test data in Pashto script (``ps_AF``) and Latin script with common Afghan English spellings (``en_AF``).
+``pip install pashto-toolkit`` installs every tool below. Each tool is also a
+library of its own, developed in its own repository and installable alone.
+
+============  ================  ==========================================
+Tool          Package           Import
+============  ================  ==========================================
+Pashto Faker  ``pashto-faker``  ``from pashto_faker import PashtoFaker``
+============  ================  ==========================================
+
+For code written for pashto-toolkit 0.1, the names it used still work:
 
     from pashto_toolkit import PashtoFaker
-
-    fake = PashtoFaker()
-    fake.name()       # 'الحاج کبیر سور'
-    fake.province()   # 'کندهار'
-
-The package has no third-party dependencies.
+    from pashto_toolkit.fake import BaseProvider
 """
 
-from .fake import (
+from pashto_faker import (
     DEFAULT_LOCALE,
     LOCALES,
     PROVIDER_TYPES,
@@ -25,7 +28,17 @@ from .fake import (
     provider_classes,
 )
 
-__version__ = "0.1.1"
+from ._alias import install_alias
+
+__version__ = "0.2.0"
+
+#: every tool the toolkit installs: import name -> PyPI package name
+TOOLS = {
+    "pashto_faker": "pashto-faker",
+}
+
+# pashto_toolkit.fake and everything below it are the pashto_faker package
+install_alias("pashto_toolkit.fake", "pashto_faker")
 
 __all__ = [
     "DEFAULT_LOCALE",
@@ -33,6 +46,7 @@ __all__ = [
     "LOCALES",
     "PROVIDER_TYPES",
     "PashtoFaker",
+    "TOOLS",
     "UnknownFormatter",
     "__version__",
     "add_providers",

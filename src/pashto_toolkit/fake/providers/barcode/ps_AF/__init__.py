@@ -1,5 +1,0 @@
-from ..en_AF import Provider as EnAfBarcodeProvider
-
-
-class Provider(EnAfBarcodeProvider):
-    """Implement barcode provider for Afghanistan (ps_AF)"""

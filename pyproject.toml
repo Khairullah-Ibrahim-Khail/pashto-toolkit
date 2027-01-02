@@ -4,17 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pashto-toolkit"
-version = "0.1.1"
-description = "Pashto and Afghan fake data generation, with no dependencies"
+version = "0.2.0"
+description = "The Pashto language tools in one install: Pashto Faker, with more to come"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Khairullah Ibrahim Khail" }]
-keywords = ["pashto", "afghanistan", "fake-data", "test-data", "locale", "ps_AF", "en_AF", "pashto-nlp"]
+keywords = ["pashto", "afghanistan", "pashto-nlp", "fake-data", "test-data", "ps_AF"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -23,13 +24,16 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
-    "Topic :: Software Development :: Testing",
-    "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Text Processing :: Linguistic",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Operating System :: OS Independent",
     "Typing :: Typed",
 ]
-dependencies = []
+# Every dependency is one of the toolkit's tools, written as name>=version.
+# tools/sync_tools.py raises each minimum to the tool's newest release.
+dependencies = [
+    "pashto-faker>=0.2.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.5"]
@@ -39,7 +43,6 @@ Homepage = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit"
 Documentation = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit#readme"
 Source = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit"
 Changelog = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/blob/main/CHANGELOG.md"
-Contributing = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/blob/main/CONTRIBUTING.md"
 Issues = "https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/issues"
 
 [tool.setuptools.packages.find]
@@ -53,14 +56,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
-src = ["src", "tests"]
+src = ["src", "tests", "tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
-# The providers deliberately mirror Faker's own source style, which still uses
-# typing.List / typing.Tuple rather than PEP 585 builtin generics.
-ignore = ["UP006", "UP035"]
-
-[tool.ruff.lint.per-file-ignores]
-# generated from Afghan Post data by tools/build_postcodes.py
-"src/pashto_toolkit/fake/providers/address/postcodes.py" = ["E501"]

@@ -1,15 +1,22 @@
 name: Publish to PyPI
 
+# Publishes pashto-toolkit when a release is made, and on the 1st and 16th of
+# every month (or by hand) checks PyPI for new releases of the toolkit's tools.
+# When a tool has a new release, the toolkit is updated, tested, tagged and
+# published on its own, so pip install pashto-toolkit brings the newest tools.
+
 on:
   release:
     types: [published]
+  schedule:
+    - cron: "0 6 1,16 * *"
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   publish:
-    name: Build and publish package
+    name: Sync tools, build and publish
     runs-on: ubuntu-latest
 
     environment:
@@ -17,27 +24,49 @@ jobs:
       url: https://pypi.org/p/pashto-toolkit
 
     permissions:
+      contents: write
       id-token: write
 
     steps:
-      - name: Check out release
+      - name: Check out
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || 'v0.1.0' }}
+          ref: ${{ github.event.release.tag_name || 'main' }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install build tools
-        run: python -m pip install --upgrade build twine
+      - name: Update to the newest release of every tool
+        id: sync
+        if: github.event_name != 'release'
+        run: python tools/sync_tools.py
 
-      - name: Build distributions
-        run: python -m build
+      - name: Test
+        if: github.event_name == 'release' || steps.sync.outputs.changed == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pytest -q
 
-      - name: Check distributions
-        run: python -m twine check dist/*
+      - name: Commit and tag the update
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "Khairullah Ibrahim Khail"
+          git config user.email "147281292+Khairullah-Ibrahim-Khail@users.noreply.github.com"
+          git commit -am "Release ${{ steps.sync.outputs.version }}: newest tools"
+          git tag "v${{ steps.sync.outputs.version }}"
+          git push origin HEAD:main "v${{ steps.sync.outputs.version }}"
+
+      - name: Build
+        if: github.event_name == 'release' || steps.sync.outputs.changed == 'true'
+        run: |
+          rm -rf dist
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check dist/*
 
       - name: Publish to PyPI
+        if: github.event_name == 'release' || steps.sync.outputs.changed == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
