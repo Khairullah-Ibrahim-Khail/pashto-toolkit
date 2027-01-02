@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pashto-toolkit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pashto and Afghan fake data generation, with no dependencies"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,6 @@ keywords = ["pashto", "afghanistan", "fake-data", "test-data", "locale", "ps_AF"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "Natural Language :: Pashto",
     "Natural Language :: English",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+First release on PyPI. No change to the generated data: every seed gives the same output as 0.1.0.
+
+- Removed the classifier `Natural Language :: Pashto`, which PyPI rejected because Pashto is not yet on the official classifier list. It will return once Pashto is added to that list.
 
 - New test: every Pashto-script data entry is NFC Unicode, with no unassigned code points, no control or format characters other than the zero-width non-joiner, and no Arabic presentation forms. The 0.1.0 data pass it unchanged.
 - Documentation describes `en_AF` as Latin script with common Afghan English spellings, not a transliteration scheme.
