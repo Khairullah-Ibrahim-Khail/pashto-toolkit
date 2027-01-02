@@ -3,11 +3,12 @@
 ``pip install pashto-toolkit`` installs every tool below. Each tool is also a
 library of its own, developed in its own repository and installable alone.
 
-============  ================  ==========================================
-Tool          Package           Import
-============  ================  ==========================================
-Pashto Faker  ``pashto-faker``  ``from pashto_faker import PashtoFaker``
-============  ================  ==========================================
+==============  ==================  ============================================
+Tool            Package             Import
+==============  ==================  ============================================
+Pashto Faker    ``pashto-faker``    ``from pashto_faker import PashtoFaker``
+Pashto Stemmer  ``pashto-stemmer``  ``from pashto_stemmer import PashtoStemmer``
+==============  ==================  ============================================
 
 For code written for pashto-toolkit 0.1, the names it used still work:
 
@@ -27,14 +28,16 @@ from pashto_faker import (
     provider_class,
     provider_classes,
 )
+from pashto_stemmer import PashtoStemmer
 
 from ._alias import install_alias
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 #: every tool the toolkit installs: import name -> PyPI package name
 TOOLS = {
     "pashto_faker": "pashto-faker",
+    "pashto_stemmer": "pashto-stemmer",
 }
 
 # pashto_toolkit.fake and everything below it are the pashto_faker package
@@ -46,6 +49,7 @@ __all__ = [
     "LOCALES",
     "PROVIDER_TYPES",
     "PashtoFaker",
+    "PashtoStemmer",
     "TOOLS",
     "UnknownFormatter",
     "__version__",

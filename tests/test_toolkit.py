@@ -53,3 +53,10 @@ def test_same_person_through_either_name():
     a = pashto_toolkit.PashtoFaker("ps_AF", seed=11).profile(fields=["name", "job", "address"])
     b = pashto_faker.PashtoFaker("ps_AF", seed=11).profile(fields=["name", "job", "address"])
     assert a == b
+
+
+def test_stemmer_is_the_same_through_the_toolkit():
+    import pashto_stemmer
+
+    assert pashto_toolkit.PashtoStemmer is pashto_stemmer.PashtoStemmer
+    assert pashto_toolkit.PashtoStemmer().stem("کورونه") == "کور"

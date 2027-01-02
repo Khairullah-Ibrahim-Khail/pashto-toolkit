@@ -7,6 +7,7 @@ belong there:
 | Tool | Repository |
 |---|---|
 | Pashto Faker | <https://github.com/Khairullah-Ibrahim-Khail/pashto-faker> |
+| Pashto Stemmer | <https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer> |
 
 A change merged into a tool reaches the toolkit on its own. Once the tool
 publishes a new release on PyPI, the toolkit picks it up on the 1st or 16th

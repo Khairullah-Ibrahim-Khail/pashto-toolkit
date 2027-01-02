@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Adds [Pashto Stemmer](https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer),
+  a rule-based stemmer for Pashto: `pip install pashto-toolkit` now installs it,
+  and `from pashto_toolkit import PashtoStemmer` works.
+- Installs Pashto Faker 0.2.1 or newer.
+
 ## 0.2.0
 
 Pashto Toolkit now gathers the Pashto language tools into one install.

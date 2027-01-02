@@ -20,6 +20,7 @@ you can install just the one you need.
 | Tool | What it does | Install alone | Import |
 |---|---|---|---|
 | [Pashto Faker](https://github.com/Khairullah-Ibrahim-Khail/pashto-faker) | Realistic Afghan test data in Pashto script and Latin script | `pip install pashto-faker` | `from pashto_faker import PashtoFaker` |
+| [Pashto Stemmer](https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer) | A rule-based stemmer for Pashto, with no machine learning | `pip install pashto-stemmer` | `from pashto_stemmer import PashtoStemmer` |
 
 More Pashto tools will join as they are published.
 
@@ -28,7 +29,10 @@ from pashto_faker import PashtoFaker
 
 fake = PashtoFaker("ps_AF", seed=11)
 fake.name()                  # 'روښان وردګي'
-fake.address()
+
+from pashto_stemmer import PashtoStemmer
+
+PashtoStemmer().stem("د کورونو خبرونه")   # 'د کور خبر'
 ```
 
 ## Always the newest tools
@@ -58,9 +62,9 @@ Changes to a tool belong in that tool's repository; see
 
 ## Citing
 
-Please cite the tool you use. Pashto Faker's
-[CITATION.cff](https://github.com/Khairullah-Ibrahim-Khail/pashto-faker/blob/main/CITATION.cff)
-gives its reference.
+Please cite the tool you use. Each tool's CITATION.cff gives its reference:
+[Pashto Faker](https://github.com/Khairullah-Ibrahim-Khail/pashto-faker/blob/main/CITATION.cff),
+[Pashto Stemmer](https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer/blob/main/CITATION.cff).
 
 ## License
 

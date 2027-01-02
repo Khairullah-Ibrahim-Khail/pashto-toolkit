@@ -3,3 +3,6 @@ contact_links:
   - name: Pashto Faker (names, addresses, test data)
     url: https://github.com/Khairullah-Ibrahim-Khail/pashto-faker/issues
     about: Wrong Pashto data, bugs and ideas for Pashto Faker belong in its own repository.
+  - name: Pashto Stemmer (stemming)
+    url: https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer/issues
+    about: Wrong stems, bugs and ideas for the stemmer belong in its own repository.
