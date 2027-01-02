@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The package page shows examples of both tools, and a test keeps them true.
+- Installs Pashto Stemmer 0.1.2 or newer, whose examples now match the stemmer.
+
 ## 0.3.0
 
 - Adds [Pashto Stemmer](https://github.com/Khairullah-Ibrahim-Khail/Pashto_Stemmer),

@@ -24,16 +24,49 @@ you can install just the one you need.
 
 More Pashto tools will join as they are published.
 
+## Examples
+
+### Pashto Faker: realistic Afghan test data
+
 ```python
 from pashto_faker import PashtoFaker
 
-fake = PashtoFaker("ps_AF", seed=11)
-fake.name()                  # 'روښان وردګي'
+fake = PashtoFaker("ps_AF", seed=11)    # Pashto script; a seed repeats the run
+fake.name()                             # 'روښان وردګي'
+fake.province()                         # 'پروان'
+fake.phone_number()                     # '+93 789 328 792'
+fake.afghan_id()                        # '8421-809-679-293'
 
+en = PashtoFaker("en_AF", seed=11)      # the same data in Latin script
+en.name()                               # 'Roshan Wardaki'
+en.province()                           # 'Parwan'
+```
+
+A whole record is one person in one real place:
+
+```python
+PashtoFaker("ps_AF", seed=11).profile(
+    fields=["name", "job", "address", "mail"], safe_mail=True)
+# {'name': 'لال‌زاري وردګي',
+#  'job': 'سندرغاړی',
+#  'address': '۳۱ دویمه کوڅه، ۱۹۰۵۰۱ شبرغان، جوزجان ولایت',
+#  'mail': 'lalzari.wardaki463@example.org'}
+```
+
+### Pashto Stemmer: rule-based stemming, no machine learning
+
+```python
 from pashto_stemmer import PashtoStemmer
 
-PashtoStemmer().stem("د کورونو خبرونه")   # 'د کور خبر'
+st = PashtoStemmer()
+st.stem("کورونه")                       # 'کور'
+st.stem("د کورونو خبرونه")               # 'د کور خبر'
+st.stem(["کورونه", "خبرونه"])            # ['کور', 'خبر']
+st.stem("افغانستان")                    # 'افغان'
+st.stem("لوبغاړی")                      # 'لوبغاړ'
 ```
+
+The same classes are also available as `from pashto_toolkit import PashtoFaker, PashtoStemmer`.
 
 ## Always the newest tools
 

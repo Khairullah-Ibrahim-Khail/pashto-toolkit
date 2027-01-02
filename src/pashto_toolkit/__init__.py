@@ -32,7 +32,7 @@ from pashto_stemmer import PashtoStemmer
 
 from ._alias import install_alias
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 #: every tool the toolkit installs: import name -> PyPI package name
 TOOLS = {

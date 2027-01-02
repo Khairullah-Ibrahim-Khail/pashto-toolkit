@@ -60,3 +60,22 @@ def test_stemmer_is_the_same_through_the_toolkit():
 
     assert pashto_toolkit.PashtoStemmer is pashto_stemmer.PashtoStemmer
     assert pashto_toolkit.PashtoStemmer().stem("کورونه") == "کور"
+
+
+def test_readme_examples_are_true():
+    """The README shows these outputs; it is the PyPI page, so they must hold."""
+    from pashto_faker import PashtoFaker
+    from pashto_stemmer import PashtoStemmer
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    fake = PashtoFaker("ps_AF", seed=11)
+    shown = [fake.name(), fake.province(), fake.phone_number(), fake.afghan_id()]
+    en = PashtoFaker("en_AF", seed=11)
+    shown += [en.name(), en.province()]
+    record = PashtoFaker("ps_AF", seed=11).profile(fields=["name", "job", "address", "mail"], safe_mail=True)
+    shown += list(record.values())
+    st = PashtoStemmer()
+    shown += [st.stem(w) for w in ("کورونه", "د کورونو خبرونه", "افغانستان", "لوبغاړی")]
+    for value in shown:
+        assert f"'{value}'" in readme, value
+    assert str(st.stem(["کورونه", "خبرونه"])) in readme
