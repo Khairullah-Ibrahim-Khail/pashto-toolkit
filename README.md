@@ -1,5 +1,9 @@
 # Pashto Toolkit
 
+[![PyPI](https://img.shields.io/pypi/v/pashto-toolkit)](https://pypi.org/project/pashto-toolkit/)
+[![Python](https://img.shields.io/pypi/pyversions/pashto-toolkit)](https://pypi.org/project/pashto-toolkit/)
+[![Tests](https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25658400.svg)](https://doi.org/10.5281/zenodo.25658400)
 
 Realistic Afghan test data, in Pashto script and in Latin script with common Afghan English spellings.
@@ -103,8 +107,9 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 
 ## Afghanistan-specific formatters
 
-- **`afghan_id()`** — national ID, the tazkira number. `XXXX-XXX-XXX-XXX`:
-  twelve digits and a Luhn check digit. Also reachable as `ssn()`.
+- **`afghan_id()`** — a synthetic 13-digit national ID number in the style
+  of the tazkira. `XXXX-XXX-XXX-XXX`: twelve digits and a Luhn check digit,
+  this library's own convention. Also reachable as `ssn()`.
   `afghan_id(separator="")` gives bare digits.
 - **`province()`, `city()`, `district()`** — all 34 provinces, each with its
   capital and its districts, following the district list in use since the
@@ -148,11 +153,12 @@ SWIFT/BIC codes, IBANs, licence plates, barcodes, card numbers.
 - **`isbn13()`, `isbn10()`** — Afghanistan's own ISBN registration group,
   978-9936, split at the registrant ranges the ISBN agency publishes.
 - **`pricetag()`** — afghani, with the sign where Afghan prices put it.
-- **`local_latlng()`** — a coordinate inside Afghanistan's outline, not just
-  inside its bounding box, and at least 7 km from the outline's edge. The
-  outline follows Natural Earth's de facto lines; in the east and south that
-  is the Durand Line (فرضي کرښه, "the imaginary line"), which Afghanistan
-  has never recognised.
+- **`local_latlng()`** — a coordinate inside Afghanistan, not just inside
+  its bounding box, and at least 7 km inside the outline used. In the east
+  and south that outline follows the Durand Line (فرضي کرښه, "the imaginary
+  line"), which Afghanistan has never recognised. The outline only keeps
+  generated points inside the area Afghanistan administers; it makes no
+  claim about where the country ends.
 
 Every value with a check digit has a correct one: Luhn for IDs and card
 numbers, GS1 for EAN-8, EAN-13, UPC-A and UPC-E (computed on the expanded
@@ -214,7 +220,7 @@ fake.simple_profile()
 #  'birthdate': datetime.date(1958, 9, 16)}
 #
 # {'username': 'lalzari.wardaki463',        # ps_AF, same seed
-#  'name': 'لال زاري وردګي',
+#  'name': 'لال‌زاري وردګي',
 #  'address': '۸ د ولسوالۍ سړک، ۳۰۵۷۰۱ کرخ ولسوالي، هرات ولایت', ...}
 
 fake.profile()                      # the full record
@@ -383,6 +389,13 @@ ruff check .
 [CONTRIBUTING.md](https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/blob/main/CONTRIBUTING.md) covers the orthography
 rules the data follows, which the tests enforce, and how to add a formatter or
 a locale.
+
+## Citing
+
+If you use Pashto Faker in research, please cite it. The DOI
+[10.5281/zenodo.25658400](https://doi.org/10.5281/zenodo.25658400) covers all
+versions, and [CITATION.cff](https://github.com/Khairullah-Ibrahim-Khail/pashto-toolkit/blob/main/CITATION.cff)
+gives the full reference; GitHub's "Cite this repository" button reads it.
 
 ## License
 
